@@ -1,0 +1,18 @@
+{
+  "name": "말랑기니 컴퍼니",
+  "short_name": "말랑기니",
+  "description": "안나 대표님의 AI 직원 결재·할 일·지시사항·회의실 대시보드",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F5",
+  "theme_color": "#FAF7F5",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
+  ]
+}
