@@ -399,9 +399,7 @@ a{color:inherit}
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:22px;
   padding:22px;box-shadow:var(--shadow-sm);
-  animation:rise .28s ease both;
 }
-@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 .approval{display:flex;flex-direction:column;gap:15px}
 .approval.is-done{background:var(--surface-soft)}
 .a-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -420,9 +418,7 @@ a{color:inherit}
 }
 .new-dot::before{
   content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);
-  animation:blink 1.8s ease-in-out infinite;
 }
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 .a-date{margin-left:auto;font-size:calc(14.5px * var(--fs));color:var(--muted);white-space:nowrap}
 .status{
   font-size:calc(14.5px * var(--fs));font-weight:700;border-radius:999px;padding:4px 12px;border:1px solid transparent;
@@ -2771,18 +2767,38 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         return true;
       }
 
+      var prevSnapshot = JSON.stringify({
+        approvals: state.approvals,
+        todos: state.todos,
+        instructions: state.instructions,
+        reports: state.reports,
+        chat: state.chat
+      });
+      var nextSnapshot = JSON.stringify({
+        approvals: approvals,
+        todos: todos,
+        instructions: instructions,
+        reports: reports,
+        chat: chat
+      });
+      var changed = prevSnapshot !== nextSnapshot;
+
       state = { approvals:approvals, todos:todos, instructions:instructions, reports:reports, chat:chat, updatedAt:data.updatedAt || null };
       store.lastSync = nowISO();
       store.error = null;
-      persistLocal();
       persistSettings();
-      renderAll();
+      if(changed || !opts.silent){
+        if(changed) persistLocal();
+        renderAll();
+      }
       if(opts.initialPush) toast('구글 시트와 연결됐어요');
       return true;
     }catch(err){
       store.error = friendlyError(err);
-      renderAll();
-      if(!opts.silent) toast('연결하지 못했어요. 설정을 확인해 주세요');
+      if(!opts.silent){
+        renderAll();
+        toast('연결하지 못했어요. 설정을 확인해 주세요');
+      }
       return false;
     }finally{
       store.syncing = false;
