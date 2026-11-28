@@ -1331,7 +1331,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var status = ['pending', 'done', 'incomplete', 'deferred'].indexOf(t.status) >= 0 ? t.status : 'pending';
     return {
       id: String(t.id || uid('td')),
-      time: String(t.time || ''),
+      time: (function(v){ var m = String(v || '').match(/^1899-12-\d{2}T(\d{2}:\d{2})/); return m ? m[1] : String(v || ''); })(t.time),
       title: String(t.title || '할 일'),
       member: isMember(t.member) ? t.member : String(t.member || 'toto'),
       tag: String(t.tag || ''),
