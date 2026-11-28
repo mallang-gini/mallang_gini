@@ -1963,7 +1963,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(isPending){
       body = '<div class="memo">' +
           '<label class="memo-label" for="memo-' + esc(a.id) + '">메모 <span class="req">보류·반려할 때는 필수</span></label>' +
-          (a.category === '건의' ? '' : '<div class="quick" role="group" aria-label="빠른 사유" style="margin-bottom:10px">' +
+          (a.category !== '결재 사항' ? '' : '<div class="quick" role="group" aria-label="빠른 사유" style="margin-bottom:10px">' +
             '<span class="quick-label">빠른 사유</span>' +
             MEMO_CHIPS.map(function(c){
               var used = String(memoValue || '').indexOf(c) >= 0;
