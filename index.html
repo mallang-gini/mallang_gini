@@ -2113,16 +2113,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var items = list.filter(function(i){ return i.member === m.key; });
       return renderInsGroup(m.name, m.title, m.tint, m.name.slice(0, 1), items);
     }).join('');
-      return '<div class="ins-group">' +
-        '<div class="ins-head">' +
-          '<span class="avatar tint-' + m.tint + '">' + esc(m.name.slice(0, 1)) + '</span>' +
-          '<span class="ins-name">' + esc(m.name) + '</span>' +
-          '<span class="member-chip">' + esc(m.title) + '</span>' +
-          '<span class="ins-count">완료 ' + doneCnt + '/' + items.length + '건 · 대기 ' + open + '건</span>' +
-        '</div>' +
-        '<ul class="ins-list">' + rows + '</ul>' +
-      '</div>';
-    }).join('');
 
     var msg = '';
     if(assignMessage){
