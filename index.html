@@ -866,6 +866,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 }
 .cal-legend .cal-dot{width:7px;height:7px;flex:0 0 7px}
 .cal-legend .gap{width:6px}
+.cal-filter{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:#FFFDFC;color:var(--ink-2);
+  border-radius:999px;padding:6px 13px;font-size:calc(13.5px * var(--fs));font-weight:650;
+  cursor:pointer;line-height:1.25;transition:background .15s,border-color .15s,color .15s;
+}
+.cal-filter:hover{border-color:#DFC9CF;background:var(--pink-mist)}
+.cal-filter.is-on{background:var(--pink-soft);border-color:#DFB7C5;color:var(--pink-deep);font-weight:720}
+.cal-day-tag{font-size:calc(12.5px * var(--fs));font-weight:700;color:var(--pink-ink);background:var(--pink-mist);border-radius:7px;padding:2px 7px;white-space:nowrap}
 .cal-detail{margin-top:15px;padding-top:13px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:9px}
 .cal-detail-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cal-detail-head h3{font-size:calc(18px * var(--fs));font-weight:720;letter-spacing:-.02em;color:var(--ink)}
@@ -1379,6 +1388,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   /* 달력(월간): 보여 주는 달 · 고른 날짜 · '이 날 일정 추가' 입력값 */
   var calCursor = null;               // { y:2026, m:11 }
   var calSelected = '';               // 'YYYY-MM-DD'
+  var calFilter = 'all';              // 'all' | 'ev' | 'due'
   var calForm = { title:'', time:'', memo:'' };
   var calError = '';
   var drafts = { memo:{}, reason:{} };
@@ -2196,15 +2206,19 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var total = data.approvals.length + data.events.length;
       var dots = '';
       var shown = 0;
-      data.events.forEach(function(ev){
-        if(shown < 4){
-          dots += '<span class="cal-dot is-ev' + (ev.done ? ' is-done' : '') + '"></span>';
-          shown++;
-        }
-      });
-      data.approvals.forEach(function(a){
-        if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
-      });
+      if(calFilter !== 'due'){
+        data.events.forEach(function(ev){
+          if(shown < 4){
+            dots += '<span class="cal-dot is-ev' + (ev.done ? ' is-done' : '') + '"></span>';
+            shown++;
+          }
+        });
+      }
+      if(calFilter !== 'ev'){
+        data.approvals.forEach(function(a){
+          if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
+        });
+      }
       var cls = 'cal-day';
       if(dow === 0) cls += ' is-sun';
       if(dow === 6) cls += ' is-sat';
@@ -2225,30 +2239,65 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         return '<span class="' + (idx === 0 ? 'is-sun' : idx === 6 ? 'is-sat' : '') + '">' + d + '</span>';
       }).join('') + '</div>' +
       '<div class="cal-grid">' + cells.join('') + '</div>' +
-      '<div class="cal-legend">' +
-        '<span class="cal-dot is-ev"></span><span>내 일정</span><span class="gap"></span>' +
-        '<span class="cal-dot"></span><span>결재 마감</span>' +
+      '<div class="cal-legend" role="group" aria-label="달력 일정 모아보기">' +
+        '<button type="button" class="cal-filter' + (calFilter === 'all' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="all">전체</button>' +
+        '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
+        '<button type="button" class="cal-filter' + (calFilter === 'due' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="due"><span class="cal-dot"></span><span>업무</span></button>' +
       '</div>' +
-      calDetailHtml(map[calSelected] || { approvals:[], events:[] }, calSelected);
+      calDetailHtml(map, calSelected);
   }
 
-  function calDetailHtml(data, day){
+  function calMonthCollect(map, slot){
+    var prefix = calCursor.y + '-' + (calCursor.m < 10 ? '0' + calCursor.m : String(calCursor.m)) + '-';
+    var out = [];
+    Object.keys(map).sort().forEach(function(k){
+      if(k.indexOf(prefix) === 0){
+        (map[k][slot] || []).forEach(function(item){
+          out.push({ day:k, item:item });
+        });
+      }
+    });
+    return out;
+  }
+  function calDayTag(day){
+    var p = parseISODay(day);
+    if(!p) return '';
+    var dow = CAL_DOW[new Date(p.y, p.m - 1, p.d).getDay()];
+    return '<span class="cal-day-tag">' + p.m + '/' + p.d + ' (' + dow + ')</span>';
+  }
+  function calDetailHtml(map, day){
+    var isGather = calFilter !== 'all';
+    var data = { events:[], approvals:[] };
+    var evRows = [], apRows = [];
+    if(isGather){
+      if(calFilter === 'ev') evRows = calMonthCollect(map, 'events');
+      if(calFilter === 'due') apRows = calMonthCollect(map, 'approvals');
+    } else {
+      data = map[day] || { approvals:[], events:[] };
+      evRows = data.events.map(function(item){ return { day:day, item:item }; });
+      apRows = data.approvals.map(function(item){ return { day:day, item:item }; });
+    }
     var p = parseISODay(day) || { y:calCursor.y, m:calCursor.m, d:1 };
     var dow = CAL_DOW[new Date(p.y, p.m - 1, p.d).getDay()];
-    var total = data.approvals.length + data.events.length;
+    var total = evRows.length + apRows.length;
+    var headTitle = isGather
+      ? (calCursor.m + '월 ' + (calFilter === 'ev' ? '내 일정 모아보기' : '업무 모아보기'))
+      : (p.m + '월 ' + p.d + '일 (' + dow + ')');
     var h = '<div class="cal-detail" id="calDetail">' +
-      '<div class="cal-detail-head"><h3>' + p.m + '월 ' + p.d + '일 (' + dow + ')</h3>' +
-        '<span class="cal-count">' + (total ? '일정 ' + total + '건' : '일정 없음') + '</span>' +
-        (day === isoDay(0) ? '<span class="cal-now">오늘</span>' : '') +
+      '<div class="cal-detail-head"><h3>' + headTitle + '</h3>' +
+        '<span class="cal-count">' + (total ? (calFilter === 'due' ? '업무 ' : '일정 ') + total + '건' : (calFilter === 'due' ? '업무 없음' : '일정 없음')) + '</span>' +
+        (!isGather && day === isoDay(0) ? '<span class="cal-now">오늘</span>' : '') +
       '</div>';
 
-    if(!total) h += '<p class="cal-empty">이 날은 아직 일정이 없어요. 아래에서 바로 추가할 수 있어요.</p>';
+    if(!total) h += '<p class="cal-empty">' + (isGather ? (calCursor.m + '월에는 등록된 ' + (calFilter === 'ev' ? '내 일정이' : '업무가') + ' 아직 없어요.') : '이 날은 아직 일정이 없어요. 아래에서 바로 추가할 수 있어요.') + '</p>';
 
-    data.events.forEach(function(ev){
+    evRows.forEach(function(row){
+      var ev = row.item;
       h += '<div class="cal-item is-ev' + (ev.done ? ' is-done' : '') + '">' +
         '<div class="cal-item-main">' +
           '<span class="cal-item-title">' + esc(ev.title) + '</span>' +
           '<span class="cal-item-meta">' +
+            (isGather ? calDayTag(row.day) : '') +
             (ev.time ? '<span class="cal-time">' + esc(ev.time) + '</span>' : '') +
             (ev.done ? '<span class="cal-badge is-done">완료</span>' : '') +
           '</span>' +
@@ -2262,13 +2311,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '</div>';
     });
 
-    data.approvals.forEach(function(a){
+    apRows.forEach(function(row){
+      var a = row.item;
       h += '<div class="cal-item is-approval">' +
         '<div class="cal-item-main">' +
           '<span class="cal-item-title">' + esc(a.title) + '</span>' +
-          '<span class="cal-item-meta"><span class="cal-badge">결재 마감</span>' +
-            '<span>' + esc(memberOf(a.from).name) + '</span>' +
-            '<span>' + esc(a.category) + '</span>' + dueBadge(a) +
+          '<span class="cal-item-meta">' +
+            (isGather ? calDayTag(row.day) : '') +
+            '<span class="cal-badge">업무</span>' +
+            '<span>' + esc(memberOf(a.from).name) + '</span>' + dueBadge(a) +
           '</span>' +
           (a.memo ? '<span class="cal-item-memo">' + esc(a.memo) + '</span>' : '') +
         '</div>' +
@@ -3771,6 +3822,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'cal-next': calMove(1); break;
       case 'cal-today': calToday(); break;
       case 'cal-select': calSelect(el.getAttribute('data-day')); break;
+      case 'cal-filter': calFilter = el.getAttribute('data-filter') || 'all'; renderCalendar(); break;
       case 'cal-add-event': addCalEvent(); break;
       case 'cal-event-done': toggleCalEvent(id); break;
       case 'cal-event-delete': deleteCalEvent(id); break;
