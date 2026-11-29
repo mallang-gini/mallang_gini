@@ -896,15 +896,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-item.is-team{border-left-color:var(--violet)}
 .cal-item.is-done{opacity:.76}
 .cal-item.is-done .cal-item-title{text-decoration:line-through;text-decoration-thickness:1.8px;text-decoration-color:#C86D8A;color:var(--muted)}
-.cal-done-btn{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:32px;height:32px;padding:0;flex:0 0 32px;
-  border-radius:50%;border:1.6px solid #E2B8C7;background:#FFF7FA;color:#C86D8A;
-  cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s;
-}
-.cal-done-btn svg{width:15px;height:15px;display:block}
-.cal-done-btn:hover{background:#FCEBF1;border-color:#C86D8A;transform:scale(1.05)}
-.cal-done-btn.is-on{background:#C86D8A;border-color:#C86D8A;color:#FFFFFF}
+.cal-done-btn.is-on{color:#B55876;background:var(--pink-soft)}
 .cal-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .cal-item-title{font-size:calc(16.5px * var(--fs));font-weight:650;line-height:1.5;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 .cal-item.is-done .cal-item-title{text-decoration:line-through;text-decoration-color:#D6C0C7}
@@ -2335,7 +2327,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           (ev.memo ? '<span class="cal-item-memo">' + esc(ev.memo) + '</span>' : '') +
         '</div>' +
         '<div class="cal-item-actions">' +
-          '<button type="button" class="cal-done-btn' + (ev.done ? ' is-on' : '') + '" data-action="cal-event-done" data-id="' + esc(ev.id) + '"' +
+          '<button type="button" class="icon-btn icon-btn-sm cal-done-btn' + (ev.done ? ' is-on' : '') + '" data-action="cal-event-done" data-id="' + esc(ev.id) + '"' +
             ' aria-pressed="' + (ev.done ? 'true' : 'false') + '" aria-label="' + (ev.done ? '완료 취소' : '완료 표시') + '" title="' + (ev.done ? '완료 취소' : '완료 표시') + '">' + ICON.check + '</button>' +
           '<button type="button" class="icon-btn icon-btn-sm" data-action="cal-event-edit" data-id="' + esc(ev.id) + '" aria-label="일정 수정" title="일정 수정">' + ICON.edit + '</button>' +
           '<button type="button" class="icon-btn icon-btn-sm" data-action="cal-event-delete" data-id="' + esc(ev.id) + '" aria-label="일정 삭제" title="일정 삭제">' + ICON.trash + '</button>' +
