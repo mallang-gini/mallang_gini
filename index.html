@@ -3327,13 +3327,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
          그때는 이 기기에 적어 둔 일정을 지우지 않고 그대로 두고, 새 Worker 로 바뀌어 서버가 비어 있으면 한 번 올려 줍니다. */
       var hasEventSlot = Array.isArray(d.events);
       var serverEventsList = hasEventSlot ? d.events.map(normalizeEvent) : [];
-      var localEvents = allEvents().slice();
+      var sampleMode = isSampleState();          // 서버를 붙이기 전의 체험용 샘플은 일정으로 옮기지 않는다
+      var localEvents = sampleMode ? [] : allEvents().slice();
       var events = serverEventsList;
       var migrateEvents = [];
       if(!hasEventSlot){
         events = localEvents;
         if(localEvents.length && !store.localOnlyEvents){ store.localOnlyEvents = true; persistSettings(); }
-      }else if(store.localOnlyEvents){
+      }else if(store.localOnlyEvents && !sampleMode){
         if(!serverEventsList.length && localEvents.length){
           events = localEvents;
           migrateEvents = localEvents;
