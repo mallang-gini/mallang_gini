@@ -1807,7 +1807,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(store.mode === 'sheet'){
       if(store.error){ cls = 'is-error'; text = '연동 오류'; short = '오류'; }
       else if(store.syncing || pendingWrites()){ cls = 'is-sync'; text = '동기화 중'; short = '동기화'; }
-      else { cls = 'is-live'; text = '고속 서버 실시간 연동'; short = '연동 중'; }
+      else { cls = 'is-live'; text = '실시간 동기화'; short = '연동 중'; }
     }
     el.className = 'sync-badge ' + cls;
     el.innerHTML = '<span class="sync-dot"></span>' +
@@ -3049,7 +3049,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function renderSettings(){
     var el = document.getElementById('settingsBody');
     if(!el) return;
-    var modeLabel = store.mode === 'sheet' ? (store.error ? '연동 오류' : '고속 서버 실시간 연동') : '로컬 체험 모드';
+    var modeLabel = store.mode === 'sheet' ? (store.error ? '연동 오류' : '실시간 동기화') : '로컬 체험 모드';
     var pillClass = store.mode === 'sheet' ? (store.error ? 'is-error' : 'is-live') : '';
     var last = store.lastSync ? '마지막 동기화 ' + fmtDateTime(store.lastSync) : '아직 동기화한 적 없어요';
 
