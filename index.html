@@ -267,12 +267,12 @@ a{color:inherit}
 .ceo-name{font-size:calc(23px * var(--fs));font-weight:750;letter-spacing:-.03em;margin-top:7px;padding-left:8px;color:#3D252D}
 .ceo-name span{font-weight:600;color:#8A5C6B;font-size:calc(16.5px * var(--fs))}
 .ceo-role{font-size:calc(14.5px * var(--fs));color:#8F6A76;margin-top:3px;padding-left:8px}
-.ceo-stats{display:flex;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.ceo-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0;max-width:100%}
 .ceo-stat{
   font-size:calc(15.5px * var(--fs));color:#6B4250;background:rgba(255,253,252,.82);
   border:1px solid #E9D6DD;border-radius:999px;padding:8px 14px;
-  white-space:nowrap;font-weight:600;max-width:100%;
-  display:inline-flex;align-items:baseline;gap:2px;flex-wrap:wrap;
+  white-space:nowrap;font-weight:600;max-width:100%;width:100%;
+  display:inline-flex;align-items:baseline;justify-content:center;gap:2px;flex-wrap:wrap;
 }
 .ceo-stat b{color:var(--pink-deep);font-weight:750;font-variant-numeric:tabular-nums;margin-left:4px;font-size:calc(17px * var(--fs))}
 .ceo-stat.is-turn{
