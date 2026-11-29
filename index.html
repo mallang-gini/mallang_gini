@@ -2098,7 +2098,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       map[key][slot].push(item);
     }
     state.approvals.forEach(function(a){
-      if(!a.deadline || a.status === 'rejected') return;
+      if(a.category !== '요청 사항' || !a.deadline || a.status === 'rejected') return;
       add(calDayOfApproval(a), 'approvals', a);
     });
     allEvents().forEach(function(ev){
@@ -2196,14 +2196,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var total = data.approvals.length + data.events.length;
       var dots = '';
       var shown = 0;
-      data.approvals.forEach(function(a){
-        if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
-      });
       data.events.forEach(function(ev){
         if(shown < 4){
-          dots += '<span class="cal-dot ' + (ev.kind === 'personal' ? 'is-ev' : 'is-team') + (ev.done ? ' is-done' : '') + '"></span>';
+          dots += '<span class="cal-dot is-ev' + (ev.done ? ' is-done' : '') + '"></span>';
           shown++;
         }
+      });
+      data.approvals.forEach(function(a){
+        if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
       });
       var cls = 'cal-day';
       if(dow === 0) cls += ' is-sun';
@@ -2226,9 +2226,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       }).join('') + '</div>' +
       '<div class="cal-grid">' + cells.join('') + '</div>' +
       '<div class="cal-legend">' +
-        '<span class="cal-dot"></span><span>결재 마감</span><span class="gap"></span>' +
         '<span class="cal-dot is-ev"></span><span>내 일정</span><span class="gap"></span>' +
-        '<span class="cal-dot is-team"></span><span>회사·행사</span>' +
+        '<span class="cal-dot"></span><span>결재 마감</span>' +
       '</div>' +
       calDetailHtml(map[calSelected] || { approvals:[], events:[] }, calSelected);
   }
@@ -2245,6 +2244,24 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
     if(!total) h += '<p class="cal-empty">이 날은 아직 일정이 없어요. 아래에서 바로 추가할 수 있어요.</p>';
 
+    data.events.forEach(function(ev){
+      h += '<div class="cal-item is-ev' + (ev.done ? ' is-done' : '') + '">' +
+        '<div class="cal-item-main">' +
+          '<span class="cal-item-title">' + esc(ev.title) + '</span>' +
+          '<span class="cal-item-meta">' +
+            (ev.time ? '<span class="cal-time">' + esc(ev.time) + '</span>' : '') +
+            (ev.done ? '<span class="cal-badge is-done">완료</span>' : '') +
+          '</span>' +
+          (ev.memo ? '<span class="cal-item-memo">' + esc(ev.memo) + '</span>' : '') +
+        '</div>' +
+        '<div class="cal-item-actions">' +
+          '<button type="button" class="check' + (ev.done ? ' is-on' : '') + '" data-action="cal-event-done" data-id="' + esc(ev.id) + '"' +
+            ' aria-pressed="' + (ev.done ? 'true' : 'false') + '" aria-label="' + (ev.done ? '완료 취소' : '완료 표시') + '" title="' + (ev.done ? '완료 취소' : '완료 표시') + '">' + ICON.check + '</button>' +
+          '<button type="button" class="icon-btn icon-btn-sm" data-action="cal-event-delete" data-id="' + esc(ev.id) + '" aria-label="일정 삭제" title="일정 삭제">' + ICON.trash + '</button>' +
+        '</div>' +
+      '</div>';
+    });
+
     data.approvals.forEach(function(a){
       h += '<div class="cal-item is-approval">' +
         '<div class="cal-item-main">' +
@@ -2257,27 +2274,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '</div>' +
         '<div class="cal-item-actions">' +
           '<button type="button" class="btn" data-action="cal-jump-approval">결재함</button>' +
-        '</div>' +
-      '</div>';
-    });
-
-    data.events.forEach(function(ev){
-      var kindCls = ev.kind === 'personal' ? 'is-ev' : 'is-team';
-      h += '<div class="cal-item ' + kindCls + (ev.done ? ' is-done' : '') + '">' +
-        '<div class="cal-item-main">' +
-          '<span class="cal-item-title">' + esc(ev.title) + '</span>' +
-          '<span class="cal-item-meta">' +
-            (ev.time ? '<span class="cal-time">' + esc(ev.time) + '</span>' : '') +
-            (ev.kind === 'team' ? '<span class="cal-badge is-team">회사 일정</span>' : '') +
-            (ev.kind === 'event' ? '<span class="cal-badge is-team">행사</span>' : '') +
-            (ev.done ? '<span class="cal-badge is-done">완료</span>' : '') +
-          '</span>' +
-          (ev.memo ? '<span class="cal-item-memo">' + esc(ev.memo) + '</span>' : '') +
-        '</div>' +
-        '<div class="cal-item-actions">' +
-          '<button type="button" class="check' + (ev.done ? ' is-on' : '') + '" data-action="cal-event-done" data-id="' + esc(ev.id) + '"' +
-            ' aria-pressed="' + (ev.done ? 'true' : 'false') + '" aria-label="' + (ev.done ? '완료 취소' : '완료 표시') + '" title="' + (ev.done ? '완료 취소' : '완료 표시') + '">' + ICON.check + '</button>' +
-          '<button type="button" class="icon-btn icon-btn-sm" data-action="cal-event-delete" data-id="' + esc(ev.id) + '" aria-label="일정 삭제" title="일정 삭제">' + ICON.trash + '</button>' +
         '</div>' +
       '</div>';
     });
