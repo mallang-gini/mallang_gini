@@ -247,7 +247,7 @@ a{color:inherit}
 .org-top{display:flex;justify-content:center;margin-top:22px}
 .ceo-card{
   position:relative;overflow:hidden;
-  width:100%;max-width:340px;border-radius:17px;padding:17px 16px 15px;
+  width:100%;max-width:calc((100% - 20px) / 3);border-radius:17px;padding:17px 16px 15px;
   background:
     radial-gradient(520px 220px at 88% -50%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%),
     linear-gradient(135deg,#FBF0F3 0%,#F8E7EC 55%,#F5E1E7 100%);
@@ -998,7 +998,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .org-head h2{font-size:calc(22px * var(--fs))}
   .org-sub{font-size:calc(16px * var(--fs))}
   .org-hint{font-size:calc(15px * var(--fs))}
-  .ceo-card{padding:14px;border-radius:16px;max-width:100%;flex-direction:column;align-items:flex-start;gap:8px}
+  .ceo-card{padding:14px;border-radius:16px;max-width:calc(50% - 5px);flex-direction:column;align-items:flex-start;gap:8px}
   .ceo-left{align-items:flex-start}
   .ceo-stats{width:auto;align-self:flex-start;padding-left:8px}
   .org-row .member:last-child:nth-child(odd){grid-column:1 / -1}
@@ -1080,7 +1080,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 }
 @media (max-width:720px){
   /* 좁은 화면에서 배지·버튼이 잘리지 않게 감싸 준다 */
-  .ceo-stats{gap:4px 10px;width:auto}
+  .ceo-stats{gap:2px 6px;width:100%}
   .ceo-stat{white-space:nowrap;line-height:1.35;max-width:100%;padding:0}
   .ceo-stat b{margin-left:3px}
   .a-head{gap:7px 8px}
