@@ -874,6 +874,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 }
 .cal-filter:hover{border-color:#DFC9CF;background:var(--pink-mist)}
 .cal-filter.is-on{background:var(--pink-soft);border-color:#DFB7C5;color:var(--pink-deep);font-weight:720}
+.cal-holiday{font-size:calc(12px * var(--fs));font-weight:700;color:#B55876;background:#FBEFF2;border:1px solid #EFD7DF;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .cal-day-tag{font-size:calc(12.5px * var(--fs));font-weight:700;color:var(--pink-ink);background:var(--pink-mist);border-radius:7px;padding:2px 7px;white-space:nowrap}
 .cal-detail{margin-top:15px;padding-top:13px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:9px}
 .cal-detail-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -2090,6 +2091,22 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
      7-b. 달력 (월간) — 결재함 마감 + 일반 일정
      ========================================================= */
   var CAL_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  var KR_HOLIDAYS = {
+    '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴',
+    '2026-03-01':'삼일절','2026-03-02':'대체공휴일(삼일절)','2026-05-01':'노동절','2026-05-05':'어린이날',
+    '2026-05-24':'부처님오신날','2026-05-25':'대체공휴일(부처님오신날)','2026-06-03':'전국동시지방선거일',
+    '2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일(광복절)',
+    '2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절',
+    '2026-10-05':'대체공휴일(개천절)','2026-10-09':'한글날','2026-12-25':'성탄절',
+    '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴',
+    '2027-02-09':'대체공휴일(설날)','2027-03-01':'삼일절','2027-05-01':'노동절',
+    '2027-05-03':'대체공휴일(노동절)','2027-05-05':'어린이날','2027-05-13':'부처님오신날',
+    '2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일(제헌절)',
+    '2027-08-15':'광복절','2027-08-16':'대체공휴일(광복절)','2027-09-14':'추석 연휴',
+    '2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절',
+    '2027-10-04':'대체공휴일(개천절)','2027-10-09':'한글날','2027-10-11':'대체공휴일(한글날)',
+    '2027-12-25':'성탄절','2027-12-27':'대체공휴일(성탄절)'
+  };
 
   function isoOf(y, m, d){ return String(y) + '-' + pad2(m) + '-' + pad2(d); }
   function parseISODay(s){
@@ -2229,12 +2246,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
         });
       }
+      var hol = KR_HOLIDAYS[key] || '';
       var cls = 'cal-day';
-      if(dow === 0) cls += ' is-sun';
-      if(dow === 6) cls += ' is-sat';
+      if(dow === 0 || hol) cls += ' is-sun';
+      else if(dow === 6) cls += ' is-sat';
       if(key === todayKey) cls += ' is-today';
       if(key === calSelected) cls += ' is-sel';
-      var label = m + '월 ' + i + '일 ' + CAL_DOW[dow] + '요일' + (total ? ', 일정 ' + total + '건' : '');
+      var label = m + '월 ' + i + '일 ' + CAL_DOW[dow] + '요일' + (hol ? ', ' + hol : '') + (total ? ', 일정 ' + total + '건' : '');
       cells.push('<button type="button" class="' + cls + '" data-action="cal-select" data-day="' + key + '"' +
         ' aria-label="' + esc(label) + '" aria-pressed="' + (key === calSelected ? 'true' : 'false') + '">' +
         '<span class="cal-num">' + i + '</span>' +
@@ -2296,6 +2314,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var h = '<div class="cal-detail" id="calDetail">' +
       '<div class="cal-detail-head"><h3>' + headTitle + '</h3>' +
         '<span class="cal-count">' + (total ? (calFilter === 'due' ? '업무 ' : '일정 ') + total + '건' : (calFilter === 'due' ? '업무 없음' : '일정 없음')) + '</span>' +
+        (!isGather && KR_HOLIDAYS[day] ? '<span class="cal-holiday">' + esc(KR_HOLIDAYS[day]) + '</span>' : '') +
         (!isGather && day === isoDay(0) ? '<span class="cal-now">오늘</span>' : '') +
       '</div>';
 
