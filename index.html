@@ -1822,7 +1822,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(!el) return;
     if(store.mode === 'sheet'){
       el.textContent = store.error ? '연동 오류 · 마지막 동기화 ' + (store.lastSync ? fmtClock(store.lastSync) : '없음')
-        : '고속 서버 연동 중 · 마지막 동기화 ' + (store.lastSync ? fmtClock(store.lastSync) : '없음');
+        : '실시간 동기화 · 마지막 동기화 ' + (store.lastSync ? fmtClock(store.lastSync) : '없음');
     }else{
       el.textContent = '이 브라우저에만 저장 · 마지막 저장 ' + (state.updatedAt ? fmtClock(state.updatedAt) : '없음');
     }
@@ -2817,7 +2817,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         if(changed) persistLocal();
         renderAll();
       }
-      if(opts.initialPush) toast('고속 서버와 연결됐어요');
+      if(opts.initialPush) toast('실시간 동기화로 연결됐어요');
       return true;
     }catch(err){
       store.error = friendlyError(err);
@@ -3055,7 +3055,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var last = store.lastSync ? '마지막 동기화 ' + fmtDateTime(store.lastSync) : '아직 동기화한 적 없어요';
 
     el.innerHTML =
-      '<p class="modal-desc">아래 주소를 넣으면 이 화면이 <b>고속 서버(Cloudflare Workers + KV)</b>와 실시간으로 연결돼요. 주소가 없으면 이 브라우저에만 저장되는 체험 모드로 동작하고, 데이터는 기기에 남아 있어요.</p>' +
+      '<p class="modal-desc">아래 주소를 넣으면 이 화면이 <b>대시보드 서버(Cloudflare Workers + KV)</b>와 실시간으로 연결돼요. 주소가 없으면 이 브라우저에만 저장되는 체험 모드로 동작하고, 데이터는 기기에 남아 있어요.</p>' +
       '<div class="status-row"><span class="pill ' + pillClass + '">' + esc(modeLabel) + '</span><span class="muted">' + esc(last) + '</span></div>' +
       (store.error ? '<p class="alert">' + esc(store.error) + '</p>' : '') +
       '<label class="field-label" for="sheetUrl">서버 주소 (Cloudflare Worker)</label>' +
