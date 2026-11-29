@@ -2648,12 +2648,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     '</div>';
 
     var tools = '<div class="a-tools">' +
-      (url
-        ? '<a class="btn btn-small" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + ICON.link + '원본 열기</a>'
-        : '<span class="btn btn-small is-disabled" aria-disabled="true" title="원본 링크가 없어요">' + ICON.link + '원본 없음</span>') +
       (isPending
         ? '<button type="button" class="btn btn-small" data-action="mark-read" data-id="' + esc(a.id) + '" aria-pressed="' + (a.unread ? 'false' : 'true') + '">' + ICON.eye + (a.unread ? '봤어요' : '확인함') + '</button>'
         : '') +
+      (url
+        ? '<a class="btn btn-small" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + ICON.link + '원본 열기</a>'
+        : '<span class="btn btn-small is-disabled" aria-disabled="true" title="원본 링크가 없어요">' + ICON.link + '원본 없음</span>') +
       '<button type="button" class="btn btn-small btn-danger-quiet" data-action="delete-approval" data-id="' + esc(a.id) + '">' + ICON.trash + '삭제</button>' +
     '</div>';
 
