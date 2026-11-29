@@ -1,0 +1,403 @@
+/**
+ * 말랑기니 컴퍼니 대시보드 · Cloudflare Worker 백엔드 (v8 · 달력 events 추가)
+ * ---------------------------------------------------------------
+ * Google Apps Script(apps-script/Code.gs)와 100% 같은 API를 흉내 내는 0원 고속 백엔드입니다.
+ * 데이터는 Workers KV 한 곳에 타입별 키로 나눠 저장합니다.
+ *
+ *   data:approvals · data:todos · data:instructions · data:reports · data:chat · data:events
+ *   data:updatedAt (마지막 쓰기 시각, ISO)
+ *
+ * API (모두 JSON)
+ *   GET  ?action=ping&token=...      연결 확인 → { ok:true, message:"pong" }
+ *   GET  ?action=load&token=...      전체 읽기 → { ok:true, updatedAt, data:{approvals,todos,instructions,reports,chat,events} }
+ *   GET  ?action=help               사용법
+ *   POST { action:"upsert", type:"approval", item:{...}, token:"..." }
+ *   POST { action:"delete", type:"approval", id:"ap-261129-toto-01", token:"..." }
+ *   POST { action:"saveAll", data:{...}, token:"..." }
+ *   토큰이 틀리면 { ok:false, error:"unauthorized" } (HTTP 403)
+ *
+ * 본문은 application/json 과 text/plain(charset=utf-8) 둘 다 받습니다.
+ * 모든 응답(OPTIONS 포함)에 CORS 헤더가 붙습니다.
+ */
+
+const SECRET_TOKEN = 'mallang2026';
+
+const TYPES = ['approvals', 'todos', 'instructions', 'reports', 'chat', 'events'];
+
+const TYPE_ALIAS = {
+  approval: 'approvals', approvals: 'approvals', '결재': 'approvals', '결재함': 'approvals',
+  todo: 'todos', todos: 'todos', '할일': 'todos',
+  instruction: 'instructions', instructions: 'instructions', '지시사항': 'instructions',
+  report: 'reports', reports: 'reports', '작업로그': 'reports', '작업일지': 'reports',
+  chat: 'chat', chats: 'chat', '회의실': 'chat', '건의': 'chat', '건의사항': 'chat', '대화': 'chat',
+  event: 'events', events: 'events', '일정': 'events', '달력': 'events'
+};
+
+const ID_PREFIX = { approvals: 'ap', todos: 'td', instructions: 'in', reports: 'rp', chat: 'ch', events: 'ev' };
+
+const CATEGORIES = ['보고', '요청 사항', '결재 사항', '건의'];
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400'
+};
+
+/* ============================ 입구 ============================ */
+
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    if (request.method !== 'GET' && request.method !== 'POST') {
+      return json({ ok: false, message: 'GET 또는 POST 로 불러 주세요.' }, 405);
+    }
+    try {
+      if (request.method === 'GET') return await handleGet(request, env);
+      return await handlePost(request, env);
+    } catch (err) {
+      return json({ ok: false, message: String((err && err.message) || err) }, 500);
+    }
+  }
+};
+
+async function handleGet(request, env) {
+  const url = new URL(request.url);
+  const token = url.searchParams.get('token') || '';
+  const action = url.searchParams.get('action') || 'load';
+
+  if (action === 'help') {
+    return json({
+      ok: true,
+      message: 'GET ?action=load | ping, POST {action:"upsert"|"delete"|"saveAll"}',
+      backend: 'cloudflare-workers-kv',
+      types: 'approval · todo · instruction · report · chat · event (한글: 결재함·할일·지시사항·작업로그·회의실·일정)',
+      idRule: '접두어-YYMMDD-작성자-순번  예) ap-261129-sarang-01 · 회의실 예) ch-261129-anna-01 · 일정 예) ev-261129-anna-01',
+      categories: '보고 · 요청 사항 · 결재 사항 · 건의(approvals 의 category)'
+    });
+  }
+
+  if (!tokenOk(token)) return unauthorized();
+
+  if (action === 'ping') {
+    const updatedAt = await env.MALLANG_DESK_KV.get('data:updatedAt');
+    return json({ ok: true, message: 'pong', version: '1.5.0-cf', types: TYPES, updatedAt: updatedAt || null });
+  }
+  if (action === 'load') {
+    const [data, updatedAt] = await Promise.all([readAll(env), env.MALLANG_DESK_KV.get('data:updatedAt')]);
+    return json({ ok: true, data, updatedAt: updatedAt || null });
+  }
+  return json({ ok: false, message: '알 수 없는 action 입니다: ' + action });
+}
+
+async function handlePost(request, env) {
+  let payload;
+  try {
+    payload = await parseBody(request);
+  } catch (err) {
+    return json({ ok: false, message: '요청 본문을 읽지 못했어요: ' + String(err) });
+  }
+
+  const url = new URL(request.url);
+  const token = payload && payload.token !== undefined ? payload.token : (url.searchParams.get('token') || '');
+  if (!tokenOk(token)) return unauthorized();
+
+  const action = payload.action || 'upsert';
+
+  if (action === 'ping') return json({ ok: true, message: 'pong' });
+
+  if (action === 'saveAll') {
+    const data = payload.data || {};
+    await writeAll(env, data);
+    const updatedAt = await touch(env);
+    return json({ ok: true, updatedAt });
+  }
+
+  if (action === 'upsert') {
+    const type = resolveType(payload.type);
+    if (!type) return json({ ok: false, message: 'type 은 approval / todo / instruction / report / chat / event 중 하나여야 해요.' });
+    const items = await readType(env, type);
+    const item = normalizeItem(type, payload.item || payload.data || {}, items);
+    const idx = items.findIndex(function (x) { return String(x.id) === String(item.id); });
+    if (idx >= 0) items[idx] = item; else items.push(item);
+    await env.MALLANG_DESK_KV.put('data:' + type, JSON.stringify(items));
+    const updatedAt = await touch(env);
+    return json({ ok: true, updatedAt, id: item.id, item });
+  }
+
+  if (action === 'delete') {
+    const type = resolveType(payload.type);
+    if (!type) return json({ ok: false, message: 'type 은 approval / todo / instruction / report / chat / event 중 하나여야 해요.' });
+    const items = await readType(env, type);
+    const next = items.filter(function (x) { return String(x.id) !== String(payload.id); });
+    const removed = next.length !== items.length;
+    if (removed) await env.MALLANG_DESK_KV.put('data:' + type, JSON.stringify(next));
+    const updatedAt = await touch(env);
+    return json({ ok: true, removed, updatedAt });
+  }
+
+  return json({ ok: false, message: '알 수 없는 action 입니다: ' + action });
+}
+
+/* ============================ 보안 ============================ */
+
+function tokenOk(given) {
+  if (!SECRET_TOKEN) return true;
+  return String(given || '') === String(SECRET_TOKEN);
+}
+function unauthorized() {
+  return json({ ok: false, error: 'unauthorized', message: '보안 토큰이 맞지 않아요.' }, 403);
+}
+
+/* ============================ 저장소 ============================ */
+
+async function readType(env, type) {
+  const raw = await env.MALLANG_DESK_KV.get('data:' + type);
+  let list = [];
+  if (raw) {
+    try { list = JSON.parse(raw); } catch (e) { list = []; }
+  }
+  if (!Array.isArray(list)) list = [];
+  return list.map(function (item) { return normalizeItem(type, item, list); });
+}
+
+async function readAll(env) {
+  const out = {};
+  const lists = await Promise.all(TYPES.map(function (t) { return readType(env, t); }));
+  TYPES.forEach(function (t, i) { out[t] = lists[i]; });
+  return out;
+}
+
+async function writeAll(env, data) {
+  const jobs = TYPES.map(function (type) {
+    const items = Array.isArray(data[type]) ? data[type] : [];
+    const normalized = items.map(function (item) { return normalizeItem(type, item, items); });
+    return env.MALLANG_DESK_KV.put('data:' + type, JSON.stringify(normalized));
+  });
+  await Promise.all(jobs);
+}
+
+async function touch(env) {
+  const now = new Date().toISOString();
+  await env.MALLANG_DESK_KV.put('data:updatedAt', now);
+  return now;
+}
+
+/* ============================ 값 변환 ============================ */
+
+function normalizeItem(type, item, existing) {
+  const now = new Date().toISOString();
+  item = item || {};
+  let out;
+  if (type === 'approvals') {
+    out = {
+      id: str(item.id),
+      category: category(item.category),
+      title: str(item.title) || '제목 없음',
+      from: str(item.from) || 'toto',
+      date: str(item.date) || now,
+      fields: normalizeFields(item.fields),
+      link: str(item.link),
+      unread: bool(item.unread),
+      status: str(item.status) || 'pending',
+      memo: str(item.memo),
+      decidedAt: str(item.decidedAt),
+      createdAt: str(item.createdAt) || str(item.date) || now,
+      deadline: dateOnly(item.deadline)
+    };
+  } else if (type === 'todos') {
+    out = {
+      id: str(item.id),
+      time: str(item.time),
+      title: str(item.title) || '할 일',
+      member: str(item.member) || 'toto',
+      tag: str(item.tag),
+      status: str(item.status) || 'pending',
+      reason: str(item.reason),
+      doneAt: str(item.doneAt),
+      createdAt: str(item.createdAt) || now
+    };
+  } else if (type === 'reports') {
+    out = {
+      id: str(item.id),
+      date: dateOnly(item.date) || seoulToday(),
+      agent: str(item.agent) || 'toto',
+      task: str(item.task) || '작업',
+      status: str(item.status) || 'done',
+      target: str(item.target),
+      result: str(item.result),
+      remaining: str(item.remaining),
+      updatedAt: str(item.updatedAt) || now
+    };
+  } else if (type === 'chat') {
+    out = {
+      id: str(item.id),
+      date: str(item.date) || now,
+      sender: str(item.sender) || 'anna',
+      kind: str(item.kind) === 'suggestion' || str(item.kind) === '건의' ? 'suggestion' : 'chat',
+      target: str(item.target) || 'all',
+      message: str(item.message),
+      status: chatStatus(item.status),
+      updatedAt: str(item.updatedAt) || now
+    };
+  } else if (type === 'events') {
+    out = {
+      id: str(item.id),
+      date: dateOnly(item.date) || seoulToday(),
+      time: timeOnly(item.time),
+      title: str(item.title) || '일정',
+      memo: str(item.memo),
+      kind: eventKind(item.kind),
+      done: bool(item.done),
+      updatedAt: str(item.updatedAt) || now
+    };
+  } else {
+    out = {
+      id: str(item.id),
+      member: str(item.member) || 'toto',
+      text: str(item.text),
+      done: bool(item.done),
+      createdAt: str(item.createdAt) || now
+    };
+  }
+  if (!out.id) out.id = newId(type, agentOf(type, out), existing || []);
+  return out;
+}
+
+function normalizeFields(fields) {
+  if (typeof fields === 'string') return textToFields(fields);
+  if (!Array.isArray(fields)) return [];
+  return fields.map(function (f) {
+    if (typeof f === 'string') {
+      const idx = f.indexOf(':') >= 0 ? f.indexOf(':') : f.indexOf('：');
+      return idx > 0 ? { label: f.slice(0, idx).trim(), value: f.slice(idx + 1).trim() } : { label: '내용', value: f.trim() };
+    }
+    return { label: str(f && f.label), value: str(f && f.value) };
+  });
+}
+function textToFields(text) {
+  const raw = str(text);
+  if (!raw) return [];
+  return raw.split('\n').filter(function (line) { return line.trim(); }).map(function (line) {
+    let idx = line.indexOf(':');
+    if (idx < 0) idx = line.indexOf('：');
+    if (idx > 0) return { label: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() };
+    return { label: '내용', value: line.trim() };
+  });
+}
+
+/** 협업 ID: 접두어-YYMMDD-작성자-순번 (예: ap-261129-sarang-01) */
+function newId(type, agent, existing) {
+  const prefix = ID_PREFIX[type] + '-' + seoulYYMMDD() + '-' + String(agent || 'toto').replace(/[^a-z0-9]/gi, '').toLowerCase() + '-';
+  let max = 0;
+  (existing || []).forEach(function (it) {
+    const s = String((it && it.id) || '');
+    if (s.indexOf(prefix) === 0) {
+      const n = parseInt(s.slice(prefix.length), 10);
+      if (!isNaN(n) && n > max) max = n;
+    }
+  });
+  const seq = max + 1;
+  return prefix + (seq < 10 ? '0' + seq : String(seq));
+}
+
+function agentOf(type, item) {
+  if (type === 'approvals') return item.from || 'toto';
+  if (type === 'reports') return item.agent || 'toto';
+  if (type === 'chat') return item.sender || 'anna';
+  if (type === 'events') return item.member || item.owner || 'anna';
+  return item.member || 'toto';
+}
+
+function bool(v) {
+  return v === true || v === 'TRUE' || v === 'true' || v === 1 || v === '1';
+}
+function category(v) {
+  const s = str(v);
+  if (!s) return '보고';
+  if (s === 'suggestion' || s === 'suggest' || s === 'Suggestion') return '건의';
+  return s;
+}
+function chatStatus(v) {
+  const s = str(v);
+  return ['open', 'adopted', 'passed'].indexOf(s) >= 0 ? s : 'open';
+}
+/** 일정 종류: personal(개인) · team(회사) · event(행사) — 기본 personal */
+function eventKind(v) {
+  const s = str(v).toLowerCase();
+  return ['personal', 'team', 'event'].indexOf(s) >= 0 ? s : 'personal';
+}
+/** 시각: "19:30" · "9시 5분" · "1930" → "HH:MM", 비어 있으면 '' */
+function timeOnly(v) {
+  const s = str(v);
+  if (!s) return '';
+  const m = s.match(/^(\d{1,2})\s*[:.시]\s*(\d{1,2})/);
+  if (m) {
+    const h = parseInt(m[1], 10);
+    const mi = parseInt(m[2], 10);
+    if (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) return ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2);
+    return s;
+  }
+  const m2 = s.match(/^(\d{3,4})$/);
+  if (m2) {
+    const n = ('0000' + m2[1]).slice(-4);
+    const h = parseInt(n.slice(0, 2), 10);
+    const mi = parseInt(n.slice(2), 10);
+    if (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) return n.slice(0, 2) + ':' + n.slice(2);
+  }
+  return s;
+}
+function str(v) {
+  if (v === null || v === undefined) return '';
+  return String(v).trim();
+}
+function dateOnly(v) {
+  const s = str(v);
+  if (!s) return '';
+  const m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  return s;
+}
+function resolveType(t) {
+  const key = String(t || '').trim();
+  return TYPE_ALIAS[key] || TYPE_ALIAS[key.toLowerCase()] || null;
+}
+
+/** 한국 시간 기준 날짜·시각 (Workers 는 UTC 로 돕니다) */
+function seoulParts() {
+  const now = new Date(Date.now() + 9 * 3600 * 1000);
+  return {
+    yy: String(now.getUTCFullYear()).slice(-2),
+    mm: ('0' + (now.getUTCMonth() + 1)).slice(-2),
+    dd: ('0' + now.getUTCDate()).slice(-2),
+    yyyy: String(now.getUTCFullYear()),
+    M: ('0' + (now.getUTCMonth() + 1)).slice(-2),
+    D: ('0' + now.getUTCDate()).slice(-2)
+  };
+}
+function seoulYYMMDD() { const p = seoulParts(); return p.yy + p.mm + p.dd; }
+function seoulToday() { const p = seoulParts(); return p.yyyy + '-' + p.M + '-' + p.D; }
+
+async function parseBody(request) {
+  const raw = await request.text();
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    // 폼 인코딩(payload=...)으로 온 경우도 받아 줍니다.
+    try {
+      const params = new URLSearchParams(raw);
+      if (params.get('payload')) return JSON.parse(params.get('payload'));
+    } catch (ignore) {}
+    throw new Error('JSON 형식이 아니에요.');
+  }
+}
+
+function json(obj, status) {
+  return new Response(JSON.stringify(obj), {
+    status: status || 200,
+    headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, CORS)
+  });
+}
