@@ -855,8 +855,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-day.is-sel{background:linear-gradient(135deg,#FAEAF0,#F6E1E9);border-color:var(--pink-strong);box-shadow:0 0 0 2px rgba(200,109,138,.16)}
 .cal-day.is-sel .cal-num{color:var(--pink-deep);font-weight:820}
 .cal-dots{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;min-height:7px}
-.cal-dot{width:6px;height:6px;border-radius:50%;background:var(--pink-strong);flex:0 0 6px}
-.cal-dot.is-ev{background:var(--mint)}
+.cal-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);flex:0 0 6px}
+.cal-dot.is-ev{background:var(--pink-strong)}
 .cal-dot.is-team{background:var(--violet)}
 .cal-dot.is-done{opacity:.35}
 .cal-more{font-size:calc(10.5px * var(--fs));font-weight:700;color:var(--muted);line-height:1}
@@ -889,10 +889,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 }
 .cal-item{
   display:flex;align-items:flex-start;gap:10px;
-  background:var(--surface-soft);border:1px solid var(--line-2);border-left:4px solid var(--pink);
+  background:var(--surface-soft);border:1px solid var(--line-2);border-left:4px solid var(--mint);
   border-radius:14px;padding:11px 12px;
 }
-.cal-item.is-ev{border-left-color:var(--mint)}
+.cal-item.is-ev{border-left-color:var(--pink)}
 .cal-item.is-team{border-left-color:var(--violet)}
 .cal-item.is-done{opacity:.76}
 .cal-item.is-done .cal-item-title{text-decoration:line-through;text-decoration-thickness:1.8px;text-decoration-color:#C86D8A;color:var(--muted)}
@@ -906,8 +906,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-item-meta .due svg{width:12px;height:12px;flex:0 0 12px}
 .cal-item-memo{font-size:calc(14.5px * var(--fs));color:var(--ink-2);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 .cal-badge{
-  font-size:calc(12.5px * var(--fs));font-weight:750;color:#8C4560;
-  background:var(--pink-soft);border:1px solid #EDD3DC;border-radius:999px;padding:2px 9px;
+  font-size:calc(12.5px * var(--fs));font-weight:750;color:#276B53;
+  background:var(--mint-soft);border:1px solid #BEE2D4;border-radius:999px;padding:2px 9px;
 }
 .cal-badge.is-team{color:#5A4A85;background:var(--violet-soft);border-color:#DED6EC}
 .cal-badge.is-done{color:var(--mint-ink);background:var(--mint-soft);border-color:#D7E5DC}
