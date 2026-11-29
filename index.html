@@ -255,10 +255,6 @@ a{color:inherit}
   box-shadow:0 20px 40px -30px rgba(150,96,114,.55), inset 0 1px 0 rgba(255,255,255,.9);
   display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;
 }
-.ceo-card::after{
-  content:"✦ ✧";position:absolute;right:16px;top:10px;
-  font-size:calc(15px * var(--fs));letter-spacing:5px;color:rgba(160,96,118,.26);pointer-events:none;
-}
 .ceo-left{display:flex;align-items:center;gap:15px;min-width:0}
 .ceo-avatar{
   width:52px;height:52px;flex:0 0 52px;border-radius:16px;
@@ -1002,7 +998,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .ceo-left{align-items:flex-start}
   .ceo-stats{width:auto;align-self:flex-start;padding-left:8px}
   .org-row .member:last-child:nth-child(odd){grid-column:1 / -1}
-  .ceo-card::after{font-size:calc(14px * var(--fs));right:12px;top:8px}
   .ceo-avatar{width:48px;height:48px;flex:0 0 48px;font-size:calc(19px * var(--fs))}
   .ceo-cap{font-size:calc(15px * var(--fs));letter-spacing:.04em;padding:3px 10px}
   .ceo-name{font-size:calc(19px * var(--fs))}
@@ -1987,8 +1982,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
               '</div>' +
             '</div>' +
             '<div class="ceo-stats">' +
-              '<span class="ceo-stat" title="결재를 기다리는 건수">대기 결재 <b>' + pending + '</b></span>' +
-              '<span class="ceo-stat is-turn" title="아직 확인하지 않은 새 결재">미확인 결재 <b>' + unread + '</b></span>' +
+              '<span class="ceo-stat" title="결재를 기다리는 건수">결재 대기 <b>' + pending + '</b>건</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
