@@ -861,15 +861,16 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-dot.is-done{opacity:.35}
 .cal-more{font-size:calc(10.5px * var(--fs));font-weight:700;color:var(--muted);line-height:1}
 .cal-legend{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px;
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px;
   font-size:calc(13px * var(--fs));color:var(--muted);
 }
 .cal-legend .cal-dot{width:7px;height:7px;flex:0 0 7px}
 .cal-legend .gap{width:6px}
 .cal-filter{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:calc(88px * var(--fs));box-sizing:border-box;
   border:1px solid var(--line);background:#FFFDFC;color:var(--ink-2);white-space:nowrap;
-  border-radius:999px;padding:7px 8px;font-size:calc(13.5px * var(--fs));font-weight:650;
+  border-radius:999px;padding:6px 12px;font-size:calc(13.5px * var(--fs));font-weight:650;
   cursor:pointer;line-height:1.25;transition:background .15s,border-color .15s,color .15s;
 }
 .cal-filter:hover{border-color:#DFC9CF;background:var(--pink-mist)}
