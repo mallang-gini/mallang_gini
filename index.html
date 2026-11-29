@@ -425,6 +425,7 @@ a{color:inherit}
   font-size:calc(14.5px * var(--fs));font-weight:700;border-radius:999px;padding:4px 12px;border:1px solid transparent;
   white-space:nowrap;
 }
+.status-direct{background:#F1EEF9;color:#5B4794;border-color:#DDD5F0}
 .status-approved{background:var(--mint-soft);color:var(--mint-ink);border-color:#D7E5DC}
 .status-held{background:var(--amber-soft);color:#8A6431;border-color:var(--amber-line)}
 .status-rejected{background:var(--rose-soft);color:#9A4F69;border-color:var(--rose-line)}
@@ -462,6 +463,13 @@ a{color:inherit}
 .btn-primary:hover{background:linear-gradient(135deg,#A65E76,#93445C);color:#FFF9FA}
 .btn-ink{background:#6C3B4C;border-color:transparent;color:#FFF6F8}
 .btn-ink:hover{background:#5D3142;color:#FFF6F8}
+.btn-direct{
+  background:linear-gradient(180deg,#F7F5FC,#ECE7F8);
+  border:1.5px solid #D5CBEB;
+  color:#55408D;font-size:calc(16.5px * var(--fs));font-weight:720;padding:13px 10px;border-radius:15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+.btn-direct:hover{background:linear-gradient(180deg,#F2EFFB,#E4DDF5);border-color:#C3B5E3;color:#47347A}
 .btn-approve{
   background:linear-gradient(180deg,#F5FAF7,#EAF3EE);
   border:1.5px solid var(--mint-line);
@@ -513,11 +521,13 @@ textarea::placeholder{color:#B39EA6}
 textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;box-shadow:0 0 0 3px rgba(200,109,138,.11)}
 .field-error{font-size:calc(14.5px * var(--fs));font-weight:650;color:var(--rose)}
 .a-actions{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:9px}
+.a-actions.a-actions-4{grid-template-columns:1.15fr 1fr 1fr 1fr}
 .a-actions-done{display:flex;justify-content:flex-end}
 .memo-quote{
   border-left:3px solid var(--line);background:#FBF4F6;border-radius:0 12px 12px 0;
   padding:12px 16px;
 }
+.memo-quote.direct{border-left-color:#8E78C9;background:#F6F4FB}
 .memo-quote.approved{border-left-color:var(--mint);background:#F4F8F5}
 .memo-quote.held{border-left-color:#C9A46F;background:#FCF7EF}
 .memo-quote.rejected{border-left-color:#B86E85;background:#FBF3F5}
@@ -871,6 +881,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .field dt{font-size:calc(16px * var(--fs))}
   .field dd{font-size:calc(17px * var(--fs))}
   .a-actions{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .a-actions.a-actions-4{grid-template-columns:1fr 1fr;gap:8px}
   .t-time{flex:0 0 62px;font-size:calc(15.5px * var(--fs))}
   .t-title{font-size:calc(20px * var(--fs))}
   .t-meta{font-size:calc(14.5px * var(--fs))}
@@ -881,8 +892,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .assign-actions .btn-primary{width:100%;padding:14px 16px;font-size:calc(16px * var(--fs))}
   .btn{min-height:44px;font-size:calc(16px * var(--fs))}
   .btn-small{min-height:40px;padding:9px 13px;font-size:calc(15px * var(--fs))}
-  .btn-approve,.btn-hold,.btn-reject{font-size:calc(16.5px * var(--fs));padding:13px 4px;border-radius:13px}
-  .btn-approve svg,.btn-hold svg,.btn-reject svg{width:16px;height:16px;flex:0 0 16px}
+  .btn-direct,.btn-approve,.btn-hold,.btn-reject{font-size:calc(16.5px * var(--fs));padding:13px 4px;border-radius:13px}
+  .btn-direct svg,.btn-approve svg,.btn-hold svg,.btn-reject svg{width:16px;height:16px;flex:0 0 16px}
   .icon-btn{width:42px;height:42px}
   .icon-btn-sm{width:36px;height:36px;flex:0 0 36px}
   .check{width:28px;height:28px;flex:0 0 28px}
@@ -1103,7 +1114,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
      예전 저장값·시트의 kind:'suggestion' 행도 그대로 읽어서 같은 말풍선으로 보여 줍니다. */
   var CHAT_KINDS = ['chat', 'suggestion'];
 
-  var STATUS_TEXT = { pending:'대기 중', approved:'승인됨', held:'보류', rejected:'반려' };
+  var STATUS_TEXT = { pending:'대기 중', direct:'직접 승인', approved:'승인됨', held:'보류', rejected:'반려' };
   /* 결재함 구분 — AI 직원이 올린 '건의'도 결재와 똑같이 승인·보류·반려로 처리해요. */
   var CATEGORIES = ['보고', '요청 사항', '결재 사항', '건의'];
 
@@ -1317,7 +1328,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     /* 구분: 영문 별칭 'suggestion' 도 '건의'로 받아요. (시트에는 한글 '건의'로 저장) */
     var rawCat = String(a.category || '').trim();
     if(rawCat === 'suggestion' || rawCat === 'suggestion(건의)') rawCat = '건의';
-    var status = ['pending', 'approved', 'held', 'rejected'].indexOf(a.status) >= 0 ? a.status : 'pending';
+    var status = ['pending', 'direct', 'approved', 'held', 'rejected'].indexOf(a.status) >= 0 ? a.status : 'pending';
     return {
       id: String(a.id || uid('ap')),
       category: CATEGORIES.indexOf(rawCat) >= 0 ? rawCat : '보고',
@@ -1695,6 +1706,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var doneIns = totalIns - openIns;
     var insPct = totalIns ? Math.round((doneIns / totalIns) * 100) : 0;
     var done = state.approvals.filter(function(a){ return a.status !== 'pending'; });
+    var direct = done.filter(function(a){ return a.status === 'direct'; }).length;
     var approved = done.filter(function(a){ return a.status === 'approved'; }).length;
     var held = done.filter(function(a){ return a.status === 'held'; }).length;
     var rejected = done.filter(function(a){ return a.status === 'rejected'; }).length;
@@ -1703,7 +1715,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       statCard('pending', '결재 대기', String(pending), '건', approvalSubText(unread), null) +
       statCard('todos', '오늘 할 일', String(doneTodos), '/ ' + totalTodos + '건', totalTodos ? pct + '% 완료' : '오늘 등록된 할 일이 없어요', pct) +
       statCard('instructions', '지시사항', String(doneIns), '/ ' + totalIns + '건', totalIns ? insPct + '% 완료 (대기\u00A0' + openIns + '건)' : '내린 지시사항이 없어요', insPct) +
-      statCard('done', '처리한 결재', String(done.length), '건', '승인\u00A0' + approved + ' · 보류\u00A0' + held + ' · 반려\u00A0' + rejected, null);
+      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + ' · ' : '') + '승인\u00A0' + approved + ' · 보류\u00A0' + held + ' · 반려\u00A0' + rejected, null);
   }
 
   function memberCard(m){
@@ -1995,7 +2007,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           '<textarea id="memo-' + esc(a.id) + '" data-draft="memo" data-id="' + esc(a.id) + '" placeholder="결재 이유나 전달할 말을 적어 주세요.">' + esc(memoValue) + '</textarea>' +
           '<p class="field-error" id="err-memo-' + esc(a.id) + '"' + (errors[errId] ? '' : ' hidden') + '>' + esc(errors[errId] || '') + '</p>' +
         '</div>' +
-        '<div class="a-actions">' +
+        '<div class="a-actions' + (a.category === '결재 사항' ? ' a-actions-4' : '') + '">' +
+          (a.category === '결재 사항' ? '<button type="button" class="btn btn-direct" data-action="direct" data-id="' + esc(a.id) + '">' + ICON.check + '직접 승인</button>' : '') +
           '<button type="button" class="btn btn-approve" data-action="approve" data-id="' + esc(a.id) + '">' + ICON.check + '승인</button>' +
           '<button type="button" class="btn btn-hold" data-action="hold" data-id="' + esc(a.id) + '">' + ICON.pause + '보류</button>' +
           '<button type="button" class="btn btn-reject" data-action="reject" data-id="' + esc(a.id) + '">' + ICON.x + '반려</button>' +
@@ -2335,7 +2348,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     touch();
     saveItem('approval', a);
     renderAll();
-    toast((status === 'approved' ? '승인' : status === 'held' ? '보류' : '반려') + ' 처리했어요');
+    toast((status === 'direct' ? '직접 승인' : status === 'approved' ? '승인' : status === 'held' ? '보류' : '반려') + ' 처리했어요');
     return true;
   }
 
@@ -3178,6 +3191,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'category': setCategory(el.getAttribute('data-category')); break;
       case 'memo-chip': appendMemoChip(id, el.getAttribute('data-text')); break;
       case 'assign-chip': insertAssignee(el.getAttribute('data-member')); break;
+      case 'direct': setApprovalStatus(id, 'direct'); break;
       case 'approve': setApprovalStatus(id, 'approved'); break;
       case 'hold': setApprovalStatus(id, 'held'); break;
       case 'reject': setApprovalStatus(id, 'rejected'); break;
