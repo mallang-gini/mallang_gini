@@ -711,8 +711,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .assign-help{font-size:calc(16px * var(--fs));color:var(--ink-2);margin-top:6px;line-height:1.7;word-break:keep-all}
 .assign-help code{background:#FBF2F5;border:1px solid #EFD9E1;border-radius:6px;padding:2px 8px;margin:0 2px;font-size:calc(14.5px * var(--fs));font-family:var(--font);font-weight:600;color:#7A4257}
 .assign-card textarea{margin-top:12px;min-height:130px;font-size:calc(16.5px * var(--fs));background:#FEFAF8}
-.assign-actions{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
-.assign-actions .btn-primary{padding:12px 20px;font-size:calc(16px * var(--fs));border-radius:13px}
+.assign-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:11px;flex-wrap:wrap}
+.assign-actions .btn-primary{padding:11px 20px;font-size:calc(15.5px * var(--fs));border-radius:12px}
 .assign-msg{font-size:calc(15px * var(--fs));font-weight:650;margin-top:10px}
 .assign-msg.is-ok{color:var(--mint-ink)}
 .assign-msg.is-warn{color:#87632F}
@@ -1074,8 +1074,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .t-side{width:100%;margin-left:0;justify-content:flex-start}
   .assign-head h3{font-size:calc(20px * var(--fs))}
   .assign-help{font-size:calc(16.5px * var(--fs))}
-  .assign-actions{flex-direction:column;align-items:stretch}
-  .assign-actions .btn-primary{width:100%;padding:14px 16px;font-size:calc(16px * var(--fs))}
+  .assign-actions{justify-content:flex-end}
+  .assign-actions .btn-primary{padding:11px 20px;font-size:calc(16px * var(--fs))}
   .btn{min-height:44px;font-size:calc(16px * var(--fs))}
   .btn-small{min-height:40px;padding:9px 13px;font-size:calc(15px * var(--fs))}
   .btn-direct,.btn-approve,.btn-hold,.btn-reject{font-size:calc(16.5px * var(--fs));padding:13px 4px;border-radius:13px}
@@ -2880,9 +2880,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '</div>' +
       '<textarea id="batchInput" data-draft="batch" placeholder="지시할 내용을 적어 주세요">' + esc(batchDraft) + '</textarea>' +
       '<div class="assign-actions">' +
-        '<button type="button" class="btn btn-primary" data-action="assign">담당자별로 배정하기</button>' +
         '<button type="button" class="attach-btn" data-action="pick-batch-image" aria-label="사진 첨부">' + ICON.camera + '<span>사진</span></button>' +
-        '<span class="hint">위 칩을 누르면 이름이 자동으로 들어가요.<br>직함(토이사·사비서·구실장·예과장·천대리·뽀사원)도 인식해요</span>' +
+        '<button type="button" class="btn btn-primary" data-action="assign">등록</button>' +
       '</div>' +
       (batchImageDraft ? '<div class="attach-preview"><img src="' + esc(batchImageDraft) + '" alt="첨부 미리보기"><span>사진 첨부됨</span><button type="button" class="attach-clear" data-action="clear-batch-image" aria-label="첨부 취소">×</button></div>' : '') +
       msg +
