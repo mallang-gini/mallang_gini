@@ -711,7 +711,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .assign-help{font-size:calc(16px * var(--fs));color:var(--ink-2);margin-top:6px;line-height:1.7;word-break:keep-all}
 .assign-help code{background:#FBF2F5;border:1px solid #EFD9E1;border-radius:6px;padding:2px 8px;margin:0 2px;font-size:calc(14.5px * var(--fs));font-family:var(--font);font-weight:600;color:#7A4257}
 .assign-card textarea{margin-top:12px;min-height:130px;font-size:calc(16.5px * var(--fs));background:#FEFAF8}
-.assign-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:11px;flex-wrap:wrap}
+.assign-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;flex-wrap:wrap}
+.assign-actions .assign-chips{margin-top:0;flex:1;min-width:0}
+.assign-btns{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
 .assign-actions .btn-primary{padding:11px 20px;font-size:calc(15.5px * var(--fs));border-radius:12px}
 .assign-msg{font-size:calc(15px * var(--fs));font-weight:650;margin-top:10px}
 .assign-msg.is-ok{color:var(--mint-ink)}
@@ -2872,16 +2874,18 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var assignCard = '<div class="assign-card">' +
       '<div class="assign-head"><h3>지시사항 내리기</h3><span>짧게도 · 장문도 가능</span></div>' +
       '<p class="assign-help"><code>이름 - 내용</code>으로 시작하면 엔터로 여러 줄 장문도 그대로 들어가요. 다른 사람 이름을 새로 적으면 각각 배정됩니다.<br>예) <code>토토 - 오늘 브리핑 준비해 줘</code></p>' +
-      '<div class="assign-chips" role="group" aria-label="담당자 빠른 선택">' +
-        '<span class="quick-label">담당자</span>' +
-        MEMBERS.map(function(m){
-          return '<button type="button" class="quick-chip" data-action="assign-chip" data-member="' + m.key + '">' + esc(m.name) + '</button>';
-        }).join('') +
-      '</div>' +
       '<textarea id="batchInput" data-draft="batch" placeholder="지시할 내용을 적어 주세요">' + esc(batchDraft) + '</textarea>' +
       '<div class="assign-actions">' +
-        '<button type="button" class="attach-btn talk-cam" data-action="pick-batch-image" aria-label="사진 첨부" title="사진 첨부">' + ICON.camera + '</button>' +
-        '<button type="button" class="btn btn-primary" data-action="assign">등록</button>' +
+        '<div class="assign-chips" role="group" aria-label="담당자 빠른 선택">' +
+          '<span class="quick-label">담당자</span>' +
+          MEMBERS.map(function(m){
+            return '<button type="button" class="quick-chip" data-action="assign-chip" data-member="' + m.key + '">' + esc(m.name) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="assign-btns">' +
+          '<button type="button" class="attach-btn talk-cam" data-action="pick-batch-image" aria-label="사진 첨부" title="사진 첨부">' + ICON.camera + '</button>' +
+          '<button type="button" class="btn btn-primary" data-action="assign">등록</button>' +
+        '</div>' +
       '</div>' +
       (batchImageDraft ? '<div class="attach-preview"><img src="' + esc(batchImageDraft) + '" alt="첨부 미리보기"><span>사진 첨부됨</span><button type="button" class="attach-clear" data-action="clear-batch-image" aria-label="첨부 취소">×</button></div>' : '') +
       msg +
