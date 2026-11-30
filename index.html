@@ -2171,7 +2171,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       map[key][slot].push(item);
     }
     state.approvals.forEach(function(a){
-      if(a.category !== '요청 사항' || !a.deadline || a.status === 'rejected') return;
+      if(a.category !== '요청 사항' || !a.deadline || a.status !== 'pending') return;
       add(calDayOfApproval(a), 'approvals', a);
     });
     allEvents().forEach(function(ev){
