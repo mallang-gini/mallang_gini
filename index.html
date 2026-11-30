@@ -737,7 +737,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .check:hover{border-color:var(--pink)}
 .check.is-on{background:linear-gradient(135deg,#B06680,#9E4A64);border-color:var(--pink-strong);box-shadow:none}
 .check svg{width:15px;height:15px}
-.ins-text{flex:1;min-width:0;font-size:calc(16.5px * var(--fs));color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.ins-text{flex:1;min-width:0;font-size:calc(16.5px * var(--fs));color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
 .ins-item.is-done .ins-text{color:var(--muted-2);text-decoration:line-through;text-decoration-color:#D6C0C7}
 .ins-date{font-size:calc(14px * var(--fs));color:var(--muted-2);white-space:nowrap;margin-top:4px}
 
@@ -2825,8 +2825,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     }
 
     var assignCard = '<div class="assign-card">' +
-      '<div class="assign-head"><h3>지시사항 내리기</h3><span>한 줄에 하나씩</span></div>' +
-      '<p class="assign-help"><code>이름 - 내용</code> 형식으로 한 줄에 하나씩 적으면 담당자별로 자동 배정돼요.<br>예) <code>토토 - 오늘 브리핑 준비해 줘</code></p>' +
+      '<div class="assign-head"><h3>지시사항 내리기</h3><span>짧게도 · 장문도 가능</span></div>' +
+      '<p class="assign-help"><code>이름 - 내용</code>으로 시작하면 엔터로 여러 줄 장문도 그대로 들어가요. 다른 사람 이름을 새로 적으면 각각 배정됩니다.<br>예) <code>토토 - 오늘 브리핑 준비해 줘</code></p>' +
       '<div class="assign-chips" role="group" aria-label="담당자 빠른 선택">' +
         '<span class="quick-label">담당자</span>' +
         MEMBERS.map(function(m){
@@ -3199,26 +3199,28 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var items = [];
     var errs = [];
     var lines = String(text || '').split(/\r?\n/);
+    var current = null;
     for(var i = 0; i < lines.length; i++){
       var raw = lines[i];
-      var line = raw.trim();
-      if(!line) continue;
-      line = line.replace(/^[-•·*]\s+/, '');
-      var m = line.match(/^([^\-–—:：]{1,24})\s*[-–—:：]\s*(.*)$/);
-      if(!m){
-        errs.push({ line:i + 1, text:raw.trim(), reason:'"이름 - 내용" 형식으로 적어 주세요.' });
-        continue;
+      var trimmed = raw.trim();
+      var cleaned = trimmed.replace(/^[-•·*]\s+/, '');
+      var m = cleaned.match(/^([^\-–—:：]{1,24})\s*[-–—:：]\s*(.*)$/);
+      var matchedMember = null;
+      if(m){
+        var who = m[1].trim();
+        if(/^(전체|전체\s*공지|전원|all)$/i.test(who)) matchedMember = { key:'all' };
+        else matchedMember = resolveMember(who);
       }
-      var who = m[1].trim();
-      var body = m[2].trim();
-      if(!body) continue;   // 담당자 칩만 눌러 둔 빈 줄은 조용히 건너뛴다
-      var member = resolveMember(who);
-      if(!member){
-        errs.push({ line:i + 1, text:raw.trim(), reason:'"' + who + '" 담당자를 찾지 못했어요.' });
-        continue;
+      if(matchedMember){
+        if(current && current.text.trim()) items.push({ member:current.member, text:current.text.trim() });
+        current = { member:matchedMember.key, text:m[2].trim() };
+      }else if(current){
+        current.text += (current.text ? '\n' : '') + raw.replace(/\s+$/, '');
+      }else if(trimmed){
+        errs.push({ line:i + 1, text:trimmed, reason:'"이름 - 내용" 형식으로 시작해 주세요.' });
       }
-      items.push({ member:member.key, text:body });
     }
+    if(current && current.text.trim()) items.push({ member:current.member, text:current.text.trim() });
     return { items:items, errors:errs };
   }
 
