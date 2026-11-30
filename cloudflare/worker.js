@@ -1,10 +1,11 @@
 /**
- * 말랑기니 컴퍼니 대시보드 · Cloudflare Worker 백엔드 (v8 · 달력 events 추가)
+ * 말랑기니 컴퍼니 대시보드 · Cloudflare Worker 백엔드 (v9 · 3회 반려/영구 제외 URL 자동 차단)
  * ---------------------------------------------------------------
  * Google Apps Script(apps-script/Code.gs)와 100% 같은 API를 흉내 내는 0원 고속 백엔드입니다.
  * 데이터는 Workers KV 한 곳에 타입별 키로 나눠 저장합니다.
  *
  *   data:approvals · data:todos · data:instructions · data:reports · data:chat · data:events
+ *   data:blockedUrls (체험단 3회 누적 반려 · 영구 제외 URL 자동 차단 목록)
  *   data:updatedAt (마지막 쓰기 시각, ISO)
  *
  * API (모두 JSON)
@@ -83,11 +84,19 @@ async function handleGet(request, env) {
 
   if (action === 'ping') {
     const updatedAt = await env.MALLANG_DESK_KV.get('data:updatedAt');
-    return json({ ok: true, message: 'pong', version: '1.5.0-cf', types: TYPES, updatedAt: updatedAt || null });
+    return json({ ok: true, message: 'pong', version: '1.6.0-cf', types: TYPES, updatedAt: updatedAt || null });
+  }
+  if (action === 'blocked') {
+    const blockedUrls = await readBlocked(env);
+    return json({ ok: true, blockedUrls });
   }
   if (action === 'load') {
-    const [data, updatedAt] = await Promise.all([readAll(env), env.MALLANG_DESK_KV.get('data:updatedAt')]);
-    return json({ ok: true, data, updatedAt: updatedAt || null });
+    const [data, blockedUrls, updatedAt] = await Promise.all([
+      readAll(env),
+      readBlocked(env),
+      env.MALLANG_DESK_KV.get('data:updatedAt')
+    ]);
+    return json({ ok: true, data, blockedUrls, updatedAt: updatedAt || null });
   }
   return json({ ok: false, message: '알 수 없는 action 입니다: ' + action });
 }
@@ -121,6 +130,25 @@ async function handlePost(request, env) {
     const items = await readType(env, type);
     const item = normalizeItem(type, payload.item || payload.data || {}, items);
     const idx = items.findIndex(function (x) { return String(x.id) === String(item.id); });
+    const prev = idx >= 0 ? items[idx] : null;
+
+    if (type === 'approvals' && item.category === '결재 사항' && item.link) {
+      const blocked = await readBlocked(env);
+      const key = canonicalUrl(item.link);
+      const entry = key ? blocked[key] : null;
+      if (!prev && entry && isUrlBlocked(entry)) {
+        return json({
+          ok: false,
+          blocked: true,
+          code: 'URL_BLOCKED',
+          message: '반려 누적 3회 또는 영구 제외로 차단된 공고 URL이에요.',
+          url: item.link
+        });
+      }
+      const changed = updateBlockedOnDecision(blocked, prev, item);
+      if (changed) await writeBlocked(env, blocked);
+    }
+
     if (idx >= 0) items[idx] = item; else items.push(item);
     await env.MALLANG_DESK_KV.put('data:' + type, JSON.stringify(items));
     const updatedAt = await touch(env);
@@ -183,6 +211,84 @@ async function touch(env) {
   const now = new Date().toISOString();
   await env.MALLANG_DESK_KV.put('data:updatedAt', now);
   return now;
+}
+
+/* ============================ 반려 URL 차단 ============================ */
+
+async function readBlocked(env) {
+  const raw = await env.MALLANG_DESK_KV.get('data:blockedUrls');
+  if (!raw) return {};
+  try {
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function writeBlocked(env, blocked) {
+  await env.MALLANG_DESK_KV.put('data:blockedUrls', JSON.stringify(blocked || {}));
+}
+
+function canonicalUrl(rawUrl) {
+  const s = str(rawUrl);
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    const path = u.pathname.replace(/\/+$/, '');
+    return u.hostname.toLowerCase() + path + (u.search || '');
+  } catch (e) {
+    return s.replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+  }
+}
+
+function isPermanentReject(memo) {
+  return /영구\s*제외/.test(str(memo));
+}
+
+function isUrlBlocked(entry) {
+  return Boolean(entry && (entry.permanent === true || (entry.count || 0) >= 3));
+}
+
+function updateBlockedOnDecision(blocked, prev, next) {
+  const key = canonicalUrl(next.link || (prev && prev.link));
+  if (!key) return false;
+  const now = new Date().toISOString();
+  const wasRejected = Boolean(prev && prev.status === 'rejected');
+  const nowRejected = next.status === 'rejected';
+  const wasPerm = wasRejected && isPermanentReject(prev.memo);
+  const nowPerm = nowRejected && isPermanentReject(next.memo);
+
+  if (!wasRejected && nowRejected) {
+    const entry = blocked[key] || { url: next.link, count: 0, permanent: false, lastId: '', updatedAt: now };
+    entry.url = next.link || entry.url;
+    entry.count = (entry.count || 0) + 1;
+    if (nowPerm) entry.permanent = true;
+    entry.lastId = next.id;
+    entry.updatedAt = now;
+    blocked[key] = entry;
+    return true;
+  }
+
+  if (wasRejected && !nowRejected) {
+    const entry = blocked[key];
+    if (!entry) return false;
+    entry.count = Math.max(0, (entry.count || 1) - 1);
+    if (wasPerm) entry.permanent = false;
+    entry.updatedAt = now;
+    if (entry.count <= 0 && !entry.permanent) delete blocked[key];
+    return true;
+  }
+
+  if (wasRejected && nowRejected && wasPerm !== nowPerm) {
+    const entry = blocked[key] || { url: next.link, count: 1, permanent: false, lastId: next.id, updatedAt: now };
+    entry.permanent = nowPerm;
+    entry.updatedAt = now;
+    blocked[key] = entry;
+    return true;
+  }
+
+  return false;
 }
 
 /* ============================ 값 변환 ============================ */
