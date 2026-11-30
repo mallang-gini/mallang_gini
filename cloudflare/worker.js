@@ -1,11 +1,12 @@
 /**
- * 말랑기니 컴퍼니 대시보드 · Cloudflare Worker 백엔드 (v9 · 3회 반려/영구 제외 URL 자동 차단)
+ * 말랑기니 컴퍼니 대시보드 · Cloudflare Worker 백엔드 (v10 · 사진 첨부 uploadImage/image 추가)
  * ---------------------------------------------------------------
  * Google Apps Script(apps-script/Code.gs)와 100% 같은 API를 흉내 내는 0원 고속 백엔드입니다.
  * 데이터는 Workers KV 한 곳에 타입별 키로 나눠 저장합니다.
  *
  *   data:approvals · data:todos · data:instructions · data:reports · data:chat · data:events
  *   data:blockedUrls (체험단 3회 누적 반려 · 영구 제외 URL 자동 차단 목록)
+ *   img:{id} (압축된 첨부 사진)
  *   data:updatedAt (마지막 쓰기 시각, ISO)
  *
  * API (모두 JSON)
@@ -80,11 +81,25 @@ async function handleGet(request, env) {
     });
   }
 
+  if (action === 'image') {
+    const id = str(url.searchParams.get('id'));
+    if (!id || !/^img-[a-z0-9-]+$/i.test(id)) return new Response('Not found', { status: 404, headers: CORS });
+    const raw = await env.MALLANG_DESK_KV.get('img:' + id);
+    if (!raw) return new Response('Not found', { status: 404, headers: CORS });
+    const m = raw.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+    if (!m) return new Response('Invalid image', { status: 500, headers: CORS });
+    const bin = Uint8Array.from(atob(m[2]), function (c) { return c.charCodeAt(0); });
+    return new Response(bin, {
+      status: 200,
+      headers: Object.assign({ 'Content-Type': m[1], 'Cache-Control': 'public, max-age=31536000' }, CORS)
+    });
+  }
+
   if (!tokenOk(token)) return unauthorized();
 
   if (action === 'ping') {
     const updatedAt = await env.MALLANG_DESK_KV.get('data:updatedAt');
-    return json({ ok: true, message: 'pong', version: '1.6.0-cf', types: TYPES, updatedAt: updatedAt || null });
+    return json({ ok: true, message: 'pong', version: '1.7.0-cf', types: TYPES, updatedAt: updatedAt || null });
   }
   if (action === 'blocked') {
     const blockedUrls = await readBlocked(env);
@@ -116,6 +131,21 @@ async function handlePost(request, env) {
   const action = payload.action || 'upsert';
 
   if (action === 'ping') return json({ ok: true, message: 'pong' });
+
+  if (action === 'uploadImage') {
+    const dataUrl = str(payload.dataUrl);
+    if (!/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(dataUrl)) {
+      return json({ ok: false, message: '올바른 이미지 형식이 아니에요.' }, 400);
+    }
+    if (dataUrl.length > 2 * 1024 * 1024) {
+      return json({ ok: false, message: '사진 용량이 너무 커요(압축 후 1.5MB 이하만 가능).' }, 400);
+    }
+    const rnd = Math.random().toString(36).slice(2, 8);
+    const id = 'img-' + seoulYYMMDD() + '-' + rnd;
+    await env.MALLANG_DESK_KV.put('img:' + id, dataUrl);
+    const imgUrl = url.origin + '/?action=image&id=' + id;
+    return json({ ok: true, id, url: imgUrl });
+  }
 
   if (action === 'saveAll') {
     const data = payload.data || {};
@@ -345,6 +375,7 @@ function normalizeItem(type, item, existing) {
       kind: str(item.kind) === 'suggestion' || str(item.kind) === '건의' ? 'suggestion' : 'chat',
       target: str(item.target) || 'all',
       message: str(item.message),
+      image: str(item.image),
       status: chatStatus(item.status),
       updatedAt: str(item.updatedAt) || now
     };
@@ -364,6 +395,7 @@ function normalizeItem(type, item, existing) {
       id: str(item.id),
       member: str(item.member) || 'toto',
       text: str(item.text),
+      image: str(item.image),
       done: bool(item.done),
       createdAt: str(item.createdAt) || now
     };

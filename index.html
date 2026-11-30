@@ -738,8 +738,45 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .check.is-on{background:linear-gradient(135deg,#B06680,#9E4A64);border-color:var(--pink-strong);box-shadow:none}
 .check svg{width:15px;height:15px}
 .ins-text{flex:1;min-width:0;font-size:calc(16.5px * var(--fs));color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
+.ins-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .ins-item.is-done .ins-text{color:var(--muted-2);text-decoration:line-through;text-decoration-color:#D6C0C7}
 .ins-date{font-size:calc(14px * var(--fs));color:var(--muted-2);white-space:nowrap;margin-top:4px}
+
+/* 사진 첨부 · 미리보기 · 라이트박스 */
+.attach-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:42px;padding:0 13px;border-radius:12px;
+  border:1px solid var(--line);background:#FFFDFC;color:var(--ink-2);
+  font:inherit;font-size:calc(14.5px * var(--fs));font-weight:650;cursor:pointer;flex-shrink:0;
+}
+.attach-btn:hover{border-color:var(--pink);background:var(--pink-soft);color:var(--pink-deep)}
+.attach-btn svg{width:18px;height:18px}
+.talk-cam{width:44px;height:44px;padding:0;border-radius:14px}
+.attach-preview{
+  display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;
+  border-radius:14px;border:1px solid var(--line);background:#FFF8FA;max-width:100%;
+}
+.attach-preview img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line-2)}
+.attach-preview span{font-size:calc(13.5px * var(--fs));color:var(--muted);font-weight:600}
+.attach-clear{
+  width:26px;height:26px;border-radius:999px;border:0;background:var(--pink-soft);
+  color:var(--pink-deep);font-weight:800;cursor:pointer;display:grid;place-items:center;
+}
+.attach-thumb{
+  display:block;max-width:220px;max-height:220px;width:auto;height:auto;object-fit:cover;
+  border-radius:12px;border:1px solid var(--line-2);cursor:pointer;margin-top:4px;
+}
+.msg-bubble .attach-thumb{margin-top:6px;max-width:240px}
+.lightbox{
+  position:fixed;inset:0;z-index:200;background:rgba(28,16,21,.84);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:94vw;max-height:88vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.lightbox-close{
+  position:fixed;top:18px;right:18px;width:40px;height:40px;border-radius:999px;
+  border:0;background:rgba(255,255,255,.92);color:#2D1A21;font-size:20px;font-weight:800;cursor:pointer;
+}
 
 /* ============ footer ============ */
 .foot{
@@ -1303,7 +1340,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     link:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 11.4l6.8-6.8"/><path d="M6.2 4.6h5.2v5.2"/></svg>',
     trash:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.5h10.4"/><path d="M6.2 4.5V3.3c0-.4.3-.7.7-.7h2.2c.4 0 .7.3.7.7v1.2"/><path d="M4.5 4.5l.5 7.9c0 .5.4.9.9.9h4.2c.5 0 .9-.4.9-.9l.5-7.9"/></svg>',
     undo:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 6.6h6.1a3.4 3.4 0 0 1 0 6.8H6.2"/><path d="M6 3.6L3 6.6l3 3"/></svg>',
-    clock:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.7V8l2.2 1.5"/></svg>'
+    clock:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.7V8l2.2 1.5"/></svg>',
+    camera:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.8A1.8 1.8 0 0 1 5.3 5h1.5l1.1-1.6h4.2L13.2 5h1.5a1.8 1.8 0 0 1 1.8 1.8v8.4a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8V6.8z"/><circle cx="10" cy="10.8" r="3"/></svg>'
   };
 
   /* =========================================================
@@ -1383,6 +1421,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var openReason = null;              // {id, kind}
   var assignMessage = null;           // {type, text, details:[]}
   var batchDraft = '';
+  var batchImageDraft = '';           // 지시사항 첨부 사진 dataUrl
+  var chatImageDraft = '';            // 회의실 첨부 사진 dataUrl
   var chatTarget = 'all';             // 단톡방 받는 사람: all | anna | 멤버 키
   var orgOpen = null;                 // 조직도: null=화면 폭 따라(폰 접힘 · PC 펼침)
   var chatDraft = '';
@@ -1570,6 +1610,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       id: String(i.id || uid('in')),
       member: isMember(i.member) ? i.member : String(i.member || 'toto'),
       text: String(i.text || ''),
+      image: String(i.image || ''),
       done: i.done === true || i.done === 'TRUE' || i.done === 'true',
       createdAt: i.createdAt ? String(i.createdAt) : nowISO()
     };
@@ -1592,6 +1633,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       kind: kind,
       target: target,
       message: String(c.message || ''),
+      image: String(c.image || ''),
       status: status,
       updatedAt: c.updatedAt ? String(c.updatedAt) : String(c.date || nowISO())
     };
@@ -2791,7 +2833,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       }).map(function(i){
         return '<li class="ins-item' + (i.done ? ' is-done' : '') + '">' +
           '<button type="button" class="check' + (i.done ? ' is-on' : '') + '" data-action="toggle-instruction" data-id="' + esc(i.id) + '" aria-pressed="' + (i.done ? 'true' : 'false') + '" aria-label="완료 표시">' + (i.done ? ICON.check : '') + '</button>' +
-          '<span class="ins-text">' + esc(i.text) + '</span>' +
+          '<div class="ins-main">' +
+            '<span class="ins-text">' + esc(i.text) + '</span>' +
+            (i.image ? '<img class="attach-thumb" src="' + esc(i.image) + '" data-action="open-image" data-src="' + esc(i.image) + '" alt="첨부 사진" loading="lazy">' : '') +
+          '</div>' +
           '<span class="ins-date">' + esc(fmtDate(i.createdAt)) + '</span>' +
           '<button type="button" class="icon-btn icon-btn-sm" data-action="delete-instruction" data-id="' + esc(i.id) + '" aria-label="지시사항 삭제">' + ICON.trash + '</button>' +
         '</li>';
@@ -2836,8 +2881,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '<textarea id="batchInput" data-draft="batch" placeholder="지시할 내용을 적어 주세요">' + esc(batchDraft) + '</textarea>' +
       '<div class="assign-actions">' +
         '<button type="button" class="btn btn-primary" data-action="assign">담당자별로 배정하기</button>' +
+        '<button type="button" class="attach-btn" data-action="pick-batch-image" aria-label="사진 첨부">' + ICON.camera + '<span>사진</span></button>' +
         '<span class="hint">위 칩을 누르면 이름이 자동으로 들어가요.<br>직함(토이사·사비서·구실장·예과장·천대리·뽀사원)도 인식해요</span>' +
       '</div>' +
+      (batchImageDraft ? '<div class="attach-preview"><img src="' + esc(batchImageDraft) + '" alt="첨부 미리보기"><span>사진 첨부됨</span><button type="button" class="attach-clear" data-action="clear-batch-image" aria-label="첨부 취소">×</button></div>' : '') +
       msg +
     '</div>';
 
@@ -2922,9 +2969,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '<div class="assign-chips talk-chips" role="group" aria-label="받는 사람">' +
         '<span class="quick-label">받는 사람</span>' + chips +
       '</div>' +
+      (chatImageDraft ? '<div class="attach-preview"><img src="' + esc(chatImageDraft) + '" alt="첨부 미리보기"><span>사진 첨부됨</span><button type="button" class="attach-clear" data-action="clear-chat-image" aria-label="첨부 취소">×</button></div>' : '') +
       '<div class="talk-entry">' +
         '<input id="chatInput" class="talk-input" type="text" autocomplete="off" data-draft="chat"' +
           ' placeholder="메시지를 입력하세요" aria-label="메시지" value="' + esc(chatDraft) + '">' +
+        '<button type="button" class="attach-btn talk-cam" data-action="pick-chat-image" aria-label="사진 첨부" title="사진 첨부">' + ICON.camera + '</button>' +
         '<button type="button" class="btn btn-primary talk-send" data-action="chat-send">전송</button>' +
       '</div>' +
       (chatMessage ? '<p class="chat-msg">' + esc(chatMessage) + '</p>' : '') +
@@ -2944,7 +2993,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var time = '<span class="msg-time">' + esc(fmtTime(c.date)) + '</span>';
     var bubble = '<div class="msg-bubble" data-action="msg-open">' +
       '<span class="bubble-tag">' + esc(chatTargetTag(c.target)) + '</span>' +
-      '<span class="bubble-text">' + esc(c.message) + '</span>' +
+      (c.message ? '<span class="bubble-text">' + esc(c.message) + '</span>' : '') +
+      (c.image ? '<img class="attach-thumb" src="' + esc(c.image) + '" data-action="open-image" data-src="' + esc(c.image) + '" alt="첨부 사진" loading="lazy">' : '') +
     '</div>';
 
     if(mine){
@@ -3224,6 +3274,82 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return { items:items, errors:errs };
   }
 
+  function compressImageFile(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var maxDim = 1200;
+        var w = img.width, h = img.height;
+        if(w > maxDim || h > maxDim){
+          if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(null, canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = function(){ cb('사진을 읽지 못했어요.'); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function(){ cb('파일을 열지 못했어요.'); };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadImageDataUrl(dataUrl, cb){
+    if(store.mode !== 'sheet' || !store.url){ cb(null, dataUrl); return; }
+    fetch(store.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action:'uploadImage', token:store.token, dataUrl:dataUrl })
+    }).then(function(r){ return r.json(); }).then(function(res){
+      if(res && res.ok && res.url) cb(null, res.url);
+      else cb((res && res.message) || '사진 업로드에 실패했어요.');
+    }).catch(function(err){
+      cb(String(err || '사진 업로드에 실패했어요.'));
+    });
+  }
+
+  function pickAttachImage(kind){
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = function(){
+      var file = input.files && input.files[0];
+      if(!file) return;
+      compressImageFile(file, function(err, dataUrl){
+        if(err){ toast(err); return; }
+        if(kind === 'batch') batchImageDraft = dataUrl;
+        else chatImageDraft = dataUrl;
+        renderPanel();
+      });
+    };
+    input.click();
+  }
+
+  function clearAttachImage(kind){
+    if(kind === 'batch') batchImageDraft = '';
+    else chatImageDraft = '';
+    renderPanel();
+  }
+
+  function openLightbox(src){
+    var box = document.getElementById('imgLightbox');
+    var img = document.getElementById('imgLightboxImg');
+    if(!box || !img || !src) return;
+    img.src = src;
+    box.classList.add('is-open');
+  }
+
+  function closeLightbox(){
+    var box = document.getElementById('imgLightbox');
+    var img = document.getElementById('imgLightboxImg');
+    if(box) box.classList.remove('is-open');
+    if(img) img.src = '';
+  }
+
   function assignBatch(){
     var el = document.getElementById('batchInput');
     var text = el && typeof el.value === 'string' ? el.value : batchDraft;
@@ -3235,36 +3361,50 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       return { assigned:0, errors:[] };
     }
 
-    for(var i = 0; i < parsed.items.length; i++){
-      var created = normalizeInstruction({
-        id: uid('in'),
-        member: parsed.items[i].member,
-        text: parsed.items[i].text,
-        done: false,
-        createdAt: nowISO()
-      });
-      state.instructions.push(created);
-      saveItem('instruction', created);
-    }
+    var finishAssign = function(imgUrl){
+      for(var i = 0; i < parsed.items.length; i++){
+        var created = normalizeInstruction({
+          id: uid('in'),
+          member: parsed.items[i].member,
+          text: parsed.items[i].text,
+          image: imgUrl || '',
+          done: false,
+          createdAt: nowISO()
+        });
+        state.instructions.push(created);
+        saveItem('instruction', created);
+      }
 
-    if(parsed.items.length){
-      batchDraft = '';
-      if(el && typeof el.value === 'string') el.value = '';
-      assignMessage = {
-        type: parsed.errors.length ? 'warn' : 'ok',
-        text: parsed.items.length + '건을 담당자별로 배정했어요.' + (parsed.errors.length ? ' ' + parsed.errors.length + '줄은 확인이 필요해요.' : ''),
-        details: parsed.errors.map(function(e){ return e.line + '번째 줄 · ' + e.reason + ' (' + e.text + ')'; })
-      };
-      touch();
-    }else{
-      assignMessage = {
-        type:'error',
-        text:'배정하지 못했어요. 담당자 이름을 확인해 주세요.',
-        details: parsed.errors.map(function(e){ return e.line + '번째 줄 · ' + e.reason + ' (' + e.text + ')'; })
-      };
+      if(parsed.items.length){
+        batchDraft = '';
+        batchImageDraft = '';
+        if(el && typeof el.value === 'string') el.value = '';
+        assignMessage = {
+          type: parsed.errors.length ? 'warn' : 'ok',
+          text: parsed.items.length + '건을 담당자별로 배정했어요.' + (parsed.errors.length ? ' ' + parsed.errors.length + '줄은 확인이 필요해요.' : ''),
+          details: parsed.errors.map(function(e){ return e.line + '번째 줄 · ' + e.reason + ' (' + e.text + ')'; })
+        };
+        touch();
+      }else{
+        assignMessage = {
+          type:'error',
+          text:'배정하지 못했어요. 담당자 이름을 확인해 주세요.',
+          details: parsed.errors.map(function(e){ return e.line + '번째 줄 · ' + e.reason + ' (' + e.text + ')'; })
+        };
+      }
+      renderAll();
+      if(parsed.items.length) toast(parsed.items.length + '건 배정 완료');
+    };
+
+    if(parsed.items.length && batchImageDraft){
+      toast('사진 올리는 중...');
+      uploadImageDataUrl(batchImageDraft, function(err, imgUrl){
+        if(err){ toast(err); return; }
+        finishAssign(imgUrl);
+      });
+      return { assigned:parsed.items.length, errors:parsed.errors };
     }
-    renderAll();
-    if(parsed.items.length) toast(parsed.items.length + '건 배정 완료');
+    finishAssign('');
     return { assigned:parsed.items.length, errors:parsed.errors };
   }
 
@@ -3297,33 +3437,46 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function sendChat(){
     var el = document.getElementById('chatInput');
     var text = String((el && typeof el.value === 'string') ? el.value : chatDraft).trim();
-    if(!text){
-      chatMessage = '보낼 말을 먼저 적어 주세요.';
+    if(!text && !chatImageDraft){
+      chatMessage = '보낼 말이나 사진을 먼저 넣어 주세요.';
       renderPanel();
       focusField('chatInput');
       return false;
     }
-    var created = normalizeChat({
-      id: uid('ch'),
-      date: nowISO(),
-      sender: 'anna',
-      kind: 'chat',
-      target: chatTarget,
-      message: text,
-      status: 'open',
-      updatedAt: nowISO()
-    });
-    state.chat.push(created);
-    chatDraft = '';
-    chatMessage = null;
-    if(el && typeof el.value === 'string') el.value = '';
-    touch();
-    saveItem('chat', created);          // 바뀐 그 한 건만 upsert
-    renderAll();
-    // 카톡처럼 이어서 쓸 수 있게 입력칸에 다시 커서를 둔다
-    var again = document.getElementById('chatInput');
-    if(again && typeof again.focus === 'function'){ try{ again.focus(); }catch(e){} }
-    toast('전송했어요');
+    var finishSend = function(imgUrl){
+      var created = normalizeChat({
+        id: uid('ch'),
+        date: nowISO(),
+        sender: 'anna',
+        kind: 'chat',
+        target: chatTarget,
+        message: text,
+        image: imgUrl || '',
+        status: 'open',
+        updatedAt: nowISO()
+      });
+      state.chat.push(created);
+      chatDraft = '';
+      chatImageDraft = '';
+      chatMessage = null;
+      if(el && typeof el.value === 'string') el.value = '';
+      touch();
+      saveItem('chat', created);          // 바뀐 그 한 건만 upsert
+      renderAll();
+      // 카톡처럼 이어서 쓸 수 있게 입력칸에 다시 커서를 둔다
+      var again = document.getElementById('chatInput');
+      if(again && typeof again.focus === 'function'){ try{ again.focus(); }catch(e){} }
+      toast('전송했어요');
+    };
+    if(chatImageDraft){
+      toast('사진 올리는 중...');
+      uploadImageDataUrl(chatImageDraft, function(err, imgUrl){
+        if(err){ toast(err); return; }
+        finishSend(imgUrl);
+      });
+      return true;
+    }
+    finishSend('');
     return true;
   }
 
@@ -3904,6 +4057,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'todo-defer': setTodoStatus(id, 'deferred'); break;
       case 'todo-reset': setTodoStatus(id, 'pending'); break;
       case 'assign': assignBatch(); break;
+      case 'pick-batch-image': pickAttachImage('batch'); break;
+      case 'clear-batch-image': clearAttachImage('batch'); break;
+      case 'pick-chat-image': pickAttachImage('chat'); break;
+      case 'clear-chat-image': clearAttachImage('chat'); break;
+      case 'open-image': openLightbox(el.getAttribute('data-src')); break;
+      case 'close-lightbox': closeLightbox(); break;
       case 'toggle-instruction': toggleInstruction(id); break;
       case 'delete-instruction': deleteInstruction(id); break;
       case 'stat-jump': jumpToStat(el.getAttribute('data-target')); break;
@@ -4120,5 +4279,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   init();
 })();
 </script>
+<div class="lightbox" id="imgLightbox" data-action="close-lightbox" aria-hidden="true">
+  <button type="button" class="lightbox-close" data-action="close-lightbox" aria-label="닫기">×</button>
+  <img id="imgLightboxImg" src="" alt="사진 크게 보기">
+</div>
 </body>
 </html>
