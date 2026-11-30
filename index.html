@@ -2880,7 +2880,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '</div>' +
       '<textarea id="batchInput" data-draft="batch" placeholder="지시할 내용을 적어 주세요">' + esc(batchDraft) + '</textarea>' +
       '<div class="assign-actions">' +
-        '<button type="button" class="attach-btn" data-action="pick-batch-image" aria-label="사진 첨부">' + ICON.camera + '<span>사진</span></button>' +
+        '<button type="button" class="attach-btn talk-cam" data-action="pick-batch-image" aria-label="사진 첨부" title="사진 첨부">' + ICON.camera + '</button>' +
         '<button type="button" class="btn btn-primary" data-action="assign">등록</button>' +
       '</div>' +
       (batchImageDraft ? '<div class="attach-preview"><img src="' + esc(batchImageDraft) + '" alt="첨부 미리보기"><span>사진 첨부됨</span><button type="button" class="attach-clear" data-action="clear-batch-image" aria-label="첨부 취소">×</button></div>' : '') +
