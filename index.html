@@ -1289,8 +1289,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var CHAT_KINDS = ['chat', 'suggestion'];
 
   var STATUS_TEXT = { pending:'대기 중', direct:'직접 승인', approved:'승인됨', held:'보류', rejected:'반려' };
-  /* 결재함 구분 — AI 직원이 올린 '건의'도 결재와 똑같이 승인·보류·반려로 처리해요. */
-  var CATEGORIES = ['보고', '요청 사항', '결재 사항', '건의'];
+  /* 결재함 구분 — 보고 · 요청 사항 · 결재 사항 3분류로 운영해요. */
+  var CATEGORIES = ['보고', '요청 사항', '결재 사항'];
 
   var ICON = {
     check:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 5"/></svg>',
@@ -1515,9 +1515,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         return { label:String((f && f.label) || ''), value:String((f && f.value) || '') };
       });
     }
-    /* 구분: 영문 별칭 'suggestion' 도 '건의'로 받아요. (시트에는 한글 '건의'로 저장) */
+    /* 구 'suggestion'/'건의' 별칭이 들어오면 '보고'로 정리해요. */
     var rawCat = String(a.category || '').trim();
-    if(rawCat === 'suggestion' || rawCat === 'suggestion(건의)') rawCat = '건의';
+    if(rawCat === 'suggestion' || rawCat === 'suggestion(건의)' || rawCat === '건의') rawCat = '보고';
     var status = ['pending', 'direct', 'approved', 'held', 'rejected'].indexOf(a.status) >= 0 ? a.status : 'pending';
     return {
       id: String(a.id || uid('ap')),
@@ -2624,7 +2624,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var a = a0;
     var m = memberOf(a.from);
     var isPending = a.status === 'pending';
-    var catClass = a.category === '보고' ? 'cat-report' : (a.category === '요청 사항' ? 'cat-request' : (a.category === '건의' ? 'cat-suggestion' : 'cat-approve'));
+    var catClass = a.category === '보고' ? 'cat-report' : (a.category === '요청 사항' ? 'cat-request' : 'cat-approve');
     var fields = (a.fields || []).map(function(f){
       return '<div class="field"><dt>' + esc(f.label) + '</dt><dd>' + esc(f.value) + '</dd></div>';
     }).join('');
