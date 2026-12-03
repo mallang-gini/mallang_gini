@@ -1141,7 +1141,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .t-side{width:100%;margin-left:0;justify-content:flex-start}
   .assign-head h3{font-size:calc(20px * var(--fs))}
   .assign-help{font-size:calc(16.5px * var(--fs))}
-  .assign-actions{justify-content:flex-end}
+  .assign-actions{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
+  /* 담당자: 라벨은 한 줄, 칩 6개는 3×2 로 가지런히 */
+  .assign-actions .assign-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;flex:0 0 auto;gap:7px 8px;align-items:stretch}
+  .assign-actions .assign-chips .quick-label{grid-column:1 / -1;margin:0}
+  .assign-actions .assign-chips .quick-chip{padding:8px 4px;font-size:calc(14px * var(--fs));text-align:center}
+  .assign-btns{justify-content:flex-end;margin-left:0}
   .assign-actions .btn-primary{padding:11px 20px;font-size:calc(16px * var(--fs))}
   .btn{min-height:44px;font-size:calc(16px * var(--fs))}
   .btn-small{min-height:40px;padding:9px 13px;font-size:calc(15px * var(--fs))}
@@ -1246,7 +1251,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .bubble-text{font-size:calc(16.5px * var(--fs))}
   .talk-bar{padding:11px 12px 13px}
   .talk-chips{gap:5px}
-  .talk-chips .quick-chip{font-size:calc(14px * var(--fs));padding:6px 10px}
+  /* 받는 사람: 라벨은 한 줄, 칩 7개는 4+3 으로 가지런히 */
+  .talk-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px;align-items:stretch}
+  .talk-chips .quick-label{grid-column:1 / -1;margin:0}
+  .talk-chips .quick-chip{font-size:calc(14px * var(--fs));padding:6px 4px;text-align:center}
   .talk-send{padding:12px 16px}
 }
 @media (prefers-reduced-motion:reduce){
