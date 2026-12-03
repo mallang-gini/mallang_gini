@@ -400,6 +400,9 @@ a{color:inherit}
 
 /* 결재함 요청 사항 검색 */
 .a-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+/* 요청 사항: 검색칸이 정렬(최신순)과 카테고리 칩(전체) 사이에 들어간다 */
+.subbar .a-search{flex:1 1 200px;min-width:0;max-width:520px;margin:0}
+.subbar .a-search-box{max-width:none}
 .a-search-box{position:relative;display:flex;align-items:center;flex:1 1 240px;max-width:520px;min-width:0}
 .a-search-ico{position:absolute;left:14px;display:inline-flex;color:#B58D9C;pointer-events:none}
 .a-search-ico svg{width:17px;height:17px;display:block}
@@ -424,6 +427,8 @@ a{color:inherit}
 #approvalList{display:flex;flex-direction:column;gap:12px}
 .search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:720px){ .a-search-box{max-width:none} }
+/* 폰에서는 검색칸이 정렬 줄과 카테고리 칩 줄 사이에서 한 줄을 통째로 쓴다 */
+@media (max-width:720px){ .subbar .a-search{flex:1 1 100%} }
 
 /* ============ cards ============ */
 .card{
@@ -2146,7 +2151,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     else if(tab === 'chat') renderChat(el);
     else renderInstructions(el);
     if(el.innerHTML.indexOf('class="notice"') < 0){
-      el.innerHTML = sampleNotice() + el.innerHTML;
+      var noticeHtml = sampleNotice();
+      // 안내문이 없을 때 빈 문자열로 innerHTML을 다시 쓰면 입력 중인 검색칸의 커서가 사라진다.
+      if(noticeHtml) el.innerHTML = noticeHtml + el.innerHTML;
     }
     // 회의실은 늘 최신 말(맨 아래)이 보이게 연다. (안내문을 다시 끼워 넣어도 위치를 잃지 않게)
     if(tab === 'chat') scrollTalkToEnd();
@@ -2719,6 +2726,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" data-action="approval-sort" data-sort="due" class="' + (approvalSort === 'due' ? 'is-on' : '') + '">' + ICON.clock + '마감 임박순</button>' +
         '<button type="button" data-action="approval-sort" data-sort="new" class="' + (approvalSort === 'new' ? 'is-on' : '') + '">최신순</button>' +
       '</span>' +
+      approvalSearchBar(v) +
       '<span class="chip-set">' +
         ['all'].concat(CATEGORIES).map(function(c){
           var label = c === 'all' ? '전체' : c;
@@ -2727,7 +2735,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '</span>' +
     '</div>';
 
-    el.innerHTML = toolbar + approvalSearchBar(v) + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
+    el.innerHTML = toolbar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
 
     /* 검색 중 서버 동기화로 화면이 다시 그려져도 커서 자리를 잃지 않게 */
     if(keepSearch){
