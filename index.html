@@ -2837,7 +2837,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<p>다른 사람의 결재까지 보려면 전체 보기로 돌아가 주세요.</p>' +
         '<button type="button" class="btn" data-action="clear-member">전체 보기</button></div>';
     }
-    return '<div class="empty"><strong>대표님, 지금은 결재할 게 없어요</strong><p>새 결재가 올라오면 이 자리에 바로 표시될게요.</p></div>';
+    return '<div class="empty"><strong>대표님, 지금은 결재할 게 없어요</strong><p>새 결재가 올라오면 이 자리에 바로 표시돼요.</p></div>';
   }
 
   function approvalCard(a0){
@@ -3048,8 +3048,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     }
 
     var assignCard = '<div class="assign-card">' +
-      '<div class="assign-head"><h3>지시사항 내리기</h3><span>짧게도 · 장문도 가능</span></div>' +
-      '<p class="assign-help"><code>이름 - 내용</code>으로 시작하면 엔터로 여러 줄 장문도 그대로 들어가요. 다른 사람 이름을 새로 적으면 각각 배정됩니다.<br>예) <code>토토 - 오늘 브리핑 준비해 줘</code></p>' +
+      '<div class="assign-head"><h3>지시사항 내리기</h3></div>' +
       '<textarea id="batchInput" data-draft="batch" placeholder="지시할 내용을 적어 주세요">' + esc(batchDraft) + '</textarea>' +
       '<div class="assign-actions">' +
         '<div class="assign-chips" role="group" aria-label="담당자 빠른 선택">' +
@@ -3075,7 +3074,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<p>다른 사람의 지시까지 보려면 전체 보기로 돌아가 주세요.</p>' +
         '<button type="button" class="btn" data-action="clear-member">전체 보기</button></div>';
     }else{
-      body = '<div class="empty"><strong>아직 내린 지시사항이 없어요</strong><p>위 칸에 한 줄 적고 배정하면, 담당자별로 나눠서 여기에 쌓여요.</p></div>';
+      body = '<div class="empty"><strong>아직 내린 지시사항이 없어요</strong></div>';
     }
 
     var insDone = list.filter(function(i){ return i.done; }).length;
