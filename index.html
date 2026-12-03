@@ -459,15 +459,18 @@ a{color:inherit}
 /* 글씨 아주 크게에서는 알약만 조금 넓혀 안내 문구가 잘리지 않게 (건수 문구가 붙으면 다시 줄어든다) */
 html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-width:260px}
 /* PC: 검색란은 필터·분류 칩 줄 아래에 자기 줄을 차지하고,
-   오른쪽 끝을 위 탭 바 '회의실' 탭의 오른쪽 끝에 맞춘다.
-   탭 바는 폭 780px(안쪽 테두리·여백 6px)이라, 검색란 폭 = min(100%, 780px) - 6px.
-   좁은 PC 폭에서는 탭 바가 화면 폭을 따라가므로 100% - 6px로 같은 끝선을 유지한다.
+   가로 전체 폭(분류 칩 줄·아래 결재 카드와 같은 폭)을 꽉 채운다.
+   검색 중 '3건 찾았어요'는 검색란 알약 안 오른쪽 끝(지우기 × 왼쪽)에 겹쳐 두어,
+   검색란 폭이 줄지 않고 오른쪽 끝선이 위아래 줄과 0px로 맞는다.
    (폰 규칙 @media (max-width:720px)은 그대로 두고 PC에만 적용) */
 @media (min-width:721px){
   .subbar .chip-set{order:2}
-  .subbar .a-search{order:3;flex:0 0 calc(100% - 6px);width:calc(100% - 6px);max-width:774px;min-width:0;margin:0;flex-wrap:nowrap}
+  .subbar .a-search{order:3;position:relative;flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;flex-wrap:nowrap}
   .subbar .a-search-box,
   html[data-font="xl"] .subbar .a-search-box{flex:0 1 100%;width:100%;max-width:none;min-width:150px}
+  .subbar .a-search-input,
+  html[data-font="xl"] .subbar .a-search-input{padding-right:180px}
+  .subbar .a-search-count{position:absolute;right:46px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
 }
 
 /* ============ cards ============ */
