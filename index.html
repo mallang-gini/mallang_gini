@@ -1280,7 +1280,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     <div class="hero-grid">
       <div class="hero-main">
         <h1 id="heroTitle">대표님,<br class="br-mobile"> 결재할 일이 있어요</h1>
-        <p class="hero-sub" id="heroCounts">대기 중인 결재 0건</p>
       </div>
       <div class="hero-side">
         <span class="date-chip" id="heroDate">오늘</span>
@@ -1999,12 +1998,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
 
   function renderHero(){
-    var el = document.getElementById('heroCounts');
-    if(el){
-      var unread = unreadCount();
-      el.innerHTML = '대기 중인 결재 <b>' + pendingApprovals().length + '</b>건' +
-        (unread > 0 ? ' · 아직 안 본 결재 <b>' + unread + '</b>건' : '');
-    }
     var d = document.getElementById('heroDate');
     if(d) d.textContent = todayLabel();
   }
