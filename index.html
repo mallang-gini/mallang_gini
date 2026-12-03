@@ -427,8 +427,25 @@ a{color:inherit}
 .a-search-count{font-size:calc(14.5px * var(--fs));font-weight:700;color:var(--pink-ink);white-space:nowrap}
 #approvalList{display:flex;flex-direction:column;gap:12px}
 .search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
-/* 폰에서도 검색칸은 정렬 줄 아래 한 줄을 차지하되, 알약 자체는 콤팩트한 220px 폭 그대로 둔다 */
-@media (max-width:720px){ .subbar .a-search{flex:0 0 100%;width:100%;max-width:none} }
+/* 데스크톱에서는 묶음이 레이아웃에 관여하지 않아 예전 한 줄 배치 그대로 */
+.a-filters{display:contents}
+/* 폰: 검색칸은 정렬 줄 아래 한 줄을 차지하고, 폭은 윗줄(대기 중 ~ 최신순) 폭과 정확히 같게 맞춘다.
+   두 줄과 검색란을 inline-grid 묶음으로 두면 검색란이 두 칸(1 / -1)을 차지해
+   어떤 폰 폭에서도 오른쪽 끝이 '최신순' 오른쪽 끝과 1px도 어긋나지 않는다. */
+@media (max-width:720px){
+  .a-filters{display:inline-grid;grid-template-columns:auto auto;gap:8px 4px;align-items:center;justify-items:start;max-width:100%;min-width:0}
+  .subbar .a-filters > .a-search{grid-column:1 / -1;width:100%;max-width:none;min-width:0;gap:6px 10px;contain:inline-size}
+  .subbar .a-filters .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
+  .subbar .a-filters .a-search-count{margin-left:2px}
+}
+/* 아주 크게에서는 두 정렬 줄이 폭을 넘어 줄마다 쌓이므로, 한 칸짜리 그리드로 폭을 꽉 채워
+   두 줄·검색란의 오른쪽 끝을 모두 같게 맞춘다(겹침·넘침 없음) */
+@media (max-width:720px){
+  html[data-font="xl"] .a-filters{display:grid;grid-template-columns:auto;justify-items:stretch;width:100%;gap:8px;max-width:100%}
+  html[data-font="xl"] .a-filters > .seg button{flex:1 1 auto;justify-content:center}
+  html[data-font="xl"] .subbar .a-filters > .a-search{width:100%;max-width:none;gap:6px 10px;contain:inline-size}
+  html[data-font="xl"] .subbar .a-filters .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
+}
 /* 글씨 아주 크게에서는 알약만 조금 넓혀 안내 문구가 잘리지 않게 (건수 문구가 붙으면 다시 줄어든다) */
 html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-width:260px}
 
@@ -1158,9 +1175,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   /* 결재함 상단: 폰에서도 정렬 두 줄(대기 중/처리 완료 · 마감 임박순/최신순)을 한 줄에 나란히.
      두 줄 폭이 360px 안에 들어가도록 이 줄만 글씨·좌우 여백을 화면 폭에 맞춰 줄인다. */
   .subbar{gap:8px 4px}
-  .subbar > .seg{flex-wrap:nowrap;padding:3px;gap:2px}
-  .subbar > .seg button{font-size:min(calc(16px * var(--fs)), 3.95vw);padding:9px clamp(4px, 2.2vw - 4.5px, 9px);gap:5px}
-  .subbar > .seg button svg{width:15px;height:15px;flex:0 0 15px}
+  .subbar .seg{flex-wrap:nowrap;padding:3px;gap:2px}
+  .subbar .seg button{font-size:min(calc(16px * var(--fs)), 3.95vw);padding:9px clamp(4px, 2.2vw - 4.5px, 9px);gap:5px}
+  .subbar .seg button svg{width:15px;height:15px;flex:0 0 15px}
   .quick{gap:6px}
   .quick-chip{font-size:calc(14.5px * var(--fs));padding:7px 12px}
   .memo .quick-chip{font-size:calc(13.5px * var(--fs));padding:5px 11px}
@@ -1171,14 +1188,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 /* 아주 크게에서는 정렬 두 줄을 한 줄에 욱여넣지 않고 줄마다 크게 보여 준다(겹침·글자 잘림 없이) */
 @media (max-width:720px){
   html[data-font="xl"] .subbar{gap:8px}
-  html[data-font="xl"] .subbar > .seg{flex-wrap:wrap;padding:4px;gap:3px}
-  html[data-font="xl"] .subbar > .seg button{font-size:calc(16px * var(--fs));padding:9px 12px;gap:6px}
-  html[data-font="xl"] .subbar > .seg button svg{width:16px;height:16px;flex:0 0 16px}
+  html[data-font="xl"] .subbar .seg{flex-wrap:wrap;padding:4px;gap:3px}
+  html[data-font="xl"] .subbar .seg button{font-size:calc(16px * var(--fs));padding:9px 12px;gap:6px}
+  html[data-font="xl"] .subbar .seg button svg{width:16px;height:16px;flex:0 0 16px}
 }
 /* 아주 좁은 폰(320px대)에서도 정렬 두 줄이 한 줄에 들어가게 */
 @media (max-width:345px){
   .subbar{gap:8px 4px}
-  .subbar > .seg button{font-size:min(calc(16px * var(--fs)), 3.85vw);padding:9px 4px}
+  .subbar .seg button{font-size:min(calc(16px * var(--fs)), 3.85vw);padding:9px 4px}
 }
 /* 아주 크게에서는 탭을 세로로 늘어놓아 글자가 잘리지 않게 한다 */
 @media (max-width:720px){
@@ -2736,6 +2753,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var v = approvalView();
 
     var toolbar = '<div class="subbar">' +
+      /* 폰에서는 두 정렬 줄과 검색란이 한 묶음(a-filters)이 되어,
+         검색란 폭이 윗줄(대기 중 ~ 최신순) 폭과 자동으로 딱 맞는다. 데스크톱은 display:contents로 예전 그대로. */
+      '<div class="a-filters">' +
       '<span class="seg" role="group" aria-label="결재 상태">' +
         '<button type="button" data-action="approval-filter" data-filter="pending" class="' + (approvalFilter === 'pending' ? 'is-on' : '') + '">대기 중 ' + v.pendingCount + '</button>' +
         '<button type="button" data-action="approval-filter" data-filter="done" class="' + (approvalFilter === 'done' ? 'is-on' : '') + '">처리 완료 ' + v.doneCount + '</button>' +
@@ -2745,6 +2765,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" data-action="approval-sort" data-sort="new" class="' + (approvalSort === 'new' ? 'is-on' : '') + '">최신순</button>' +
       '</span>' +
       approvalSearchBar(v) +
+      '</div>' +
       '<span class="chip-set">' +
         ['all'].concat(CATEGORIES).map(function(c){
           var label = c === 'all' ? '전체' : c;
