@@ -400,7 +400,7 @@ a{color:inherit}
 
 /* 결재함 요청 사항 검색 */
 .a-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
-/* 요청 사항: 검색칸이 정렬(최신순)과 카테고리 칩(전체) 사이에 들어간다.
+/* 요청 사항: 검색칸은 정렬 줄(대기 중/처리 완료 · 마감 임박순/최신순) 바로 아래 줄, 카테고리 칩 위에 온다.
    짧은 키워드(카페·클로드) 위주 검색이라 폭을 콤팩트하게 잡는다 —
    알약 220px, 건수 문구가 붙어도 360px 안에서 알약이 줄어들며 한 줄 유지. */
 .subbar .a-search{flex:0 1 auto;min-width:0;max-width:360px;margin:0}
@@ -427,8 +427,8 @@ a{color:inherit}
 .a-search-count{font-size:calc(14.5px * var(--fs));font-weight:700;color:var(--pink-ink);white-space:nowrap}
 #approvalList{display:flex;flex-direction:column;gap:12px}
 .search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
-/* 폰에서도 검색칸은 한 줄을 통째로 쓰지 않고 콤팩트한 폭으로 정렬 줄과 카테고리 칩 줄 사이에 놓인다 */
-@media (max-width:720px){ .subbar .a-search{flex:0 1 auto} }
+/* 폰에서도 검색칸은 정렬 줄 아래 한 줄을 차지하되, 알약 자체는 콤팩트한 220px 폭 그대로 둔다 */
+@media (max-width:720px){ .subbar .a-search{flex:0 0 100%;width:100%;max-width:none} }
 /* 글씨 아주 크게에서는 알약만 조금 넓혀 안내 문구가 잘리지 않게 (건수 문구가 붙으면 다시 줄어든다) */
 html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-width:260px}
 
@@ -1155,14 +1155,30 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .a-head{gap:7px 8px}
   .a-head .a-date{flex-basis:100%;margin-left:0;text-align:right}
   .due{font-size:calc(14.5px * var(--fs));padding:5px 11px}
-  .subbar{gap:8px}
-  .subbar .seg{flex-wrap:wrap}
+  /* 결재함 상단: 폰에서도 정렬 두 줄(대기 중/처리 완료 · 마감 임박순/최신순)을 한 줄에 나란히.
+     두 줄 폭이 360px 안에 들어가도록 이 줄만 글씨·좌우 여백을 화면 폭에 맞춰 줄인다. */
+  .subbar{gap:8px 4px}
+  .subbar > .seg{flex-wrap:nowrap;padding:3px;gap:2px}
+  .subbar > .seg button{font-size:min(calc(16px * var(--fs)), 3.95vw);padding:9px clamp(4px, 2.2vw - 4.5px, 9px);gap:5px}
+  .subbar > .seg button svg{width:15px;height:15px;flex:0 0 15px}
   .quick{gap:6px}
   .quick-chip{font-size:calc(14.5px * var(--fs));padding:7px 12px}
   .memo .quick-chip{font-size:calc(13.5px * var(--fs));padding:5px 11px}
   .tabs{padding:5px}
   .tab{font-size:min(calc(15.5px * var(--fs)),18.5px);padding:12px 7px;gap:4px}
   .tab-count{min-width:23px;height:23px;padding:0 5px;font-size:calc(13.5px * var(--fs))}
+}
+/* 아주 크게에서는 정렬 두 줄을 한 줄에 욱여넣지 않고 줄마다 크게 보여 준다(겹침·글자 잘림 없이) */
+@media (max-width:720px){
+  html[data-font="xl"] .subbar{gap:8px}
+  html[data-font="xl"] .subbar > .seg{flex-wrap:wrap;padding:4px;gap:3px}
+  html[data-font="xl"] .subbar > .seg button{font-size:calc(16px * var(--fs));padding:9px 12px;gap:6px}
+  html[data-font="xl"] .subbar > .seg button svg{width:16px;height:16px;flex:0 0 16px}
+}
+/* 아주 좁은 폰(320px대)에서도 정렬 두 줄이 한 줄에 들어가게 */
+@media (max-width:345px){
+  .subbar{gap:8px 4px}
+  .subbar > .seg button{font-size:min(calc(16px * var(--fs)), 3.85vw);padding:9px 4px}
 }
 /* 아주 크게에서는 탭을 세로로 늘어놓아 글자가 잘리지 않게 한다 */
 @media (max-width:720px){
