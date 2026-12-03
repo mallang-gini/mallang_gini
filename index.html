@@ -472,6 +472,21 @@ html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-widt
   html[data-font="xl"] .subbar .a-search-input{padding-right:180px}
   .subbar .a-search-count{position:absolute;right:46px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
 }
+/* PC: '요청 사항'일 때만 검색란을 메인 탭 바 오른쪽 빈자리로 올린다(모양은 그대로, 자리만 옮김).
+   탭 바·검색란 오른쪽 끝선은 아래 분류 칩·결재 카드 오른쪽 끝선과 같아진다. */
+.tabs-search{display:none}
+@media (min-width:721px){
+  .tabs-row{flex-wrap:wrap;gap:12px}
+  .tabs-search{display:flex;flex:0 1 316px;min-width:0;margin-left:auto;justify-content:flex-end}
+  .tabs-search:empty{display:none}
+  /* 검색 중에도 알약 폭은 그대로 두고 '3건 찾았어요'를 알약 안 오른쪽(× 왼쪽)에 겹쳐 둔다 —
+     글자를 칠 때마다 검색란 폭이 줄었다 늘었다 하지 않고, 오른쪽 끝선도 위아래 줄과 늘 같다. */
+  .tabs-search .a-search{width:100%;margin:0;position:relative;flex-wrap:nowrap;gap:0}
+  .tabs-search .a-search-box{flex:1 1 auto;width:100%;max-width:none;min-width:0}
+  .tabs-search .a-search-input{height:54px;padding:0 142px 0 42px}
+  html[data-font="xl"] .tabs-search .a-search-input{padding-right:172px}
+  .tabs-search .a-search-count{position:absolute;right:46px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
 
 /* ============ cards ============ */
 .card{
@@ -1325,6 +1340,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   <section class="workspace">
     <div class="tabs-row">
       <div class="tabs" id="tabs" role="tablist" aria-label="업무 탭"></div>
+      <div class="tabs-search" id="tabsSearchSlot"></div>
     </div>
     <div class="filter-bar" id="filterBar"></div>
     <div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
@@ -2217,6 +2233,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function renderPanel(){
     var el = document.getElementById('panel');
     if(!el) return;
+    /* 결재함이 아닌 탭으로 넘어가면 탭 바 오른쪽에 올렸던 검색란을 치운다. */
+    var searchSlot = document.getElementById('tabsSearchSlot');
+    if(searchSlot && tab !== 'approvals') searchSlot.innerHTML = '';
     if(tab === 'approvals') renderApprovals(el);
     else if(tab === 'todos') renderTodos(el);
     else if(tab === 'chat') renderChat(el);
@@ -2811,6 +2830,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     '</div>';
 
     el.innerHTML = toolbar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
+
+    /* PC에서는 검색란을 탭 바 오른쪽 빈자리로 옮긴다(요청 사항일 때만 생기므로 탭이 바뀌면 사라진다).
+       폰은 지금처럼 정렬 줄 아래 그대로 둔다. */
+    var slot = document.getElementById('tabsSearchSlot');
+    if(slot){
+      var searchEl = el.querySelector('.a-filters > .a-search');
+      slot.innerHTML = '';
+      if(searchEl && !isNarrowView()) slot.appendChild(searchEl);
+    }
 
     /* 검색 중 서버 동기화로 화면이 다시 그려져도 커서 자리를 잃지 않게 */
     if(keepSearch){
@@ -4312,6 +4340,16 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
 
   function bindEvents(){
+    /* 창 폭이 PC↔폰 경계를 넘으면 검색란 자리를 다시 잡는다. */
+    if(window.matchMedia){
+      try{
+        var mqPc = window.matchMedia('(min-width:721px)');
+        var onPcChange = function(){ if(tab === 'approvals') renderPanel(); };
+        if(mqPc.addEventListener) mqPc.addEventListener('change', onPcChange);
+        else if(mqPc.addListener) mqPc.addListener(onPcChange);
+      }catch(e){}
+    }
+
     document.addEventListener('click', function(e){
       var t = e.target;
       var el = t && typeof t.closest === 'function' ? t.closest('[data-action]') : null;
