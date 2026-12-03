@@ -440,22 +440,20 @@ a{color:inherit}
 .search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
 /* 데스크톱에서는 묶음이 레이아웃에 관여하지 않아 예전 한 줄 배치 그대로 */
 .a-filters{display:contents}
-/* 폰: 검색칸은 정렬 줄 아래 한 줄을 차지하고, 폭은 윗줄(대기 중 ~ 최신순) 폭과 정확히 같게 맞춘다.
-   두 줄과 검색란을 inline-grid 묶음으로 두면 검색란이 두 칸(1 / -1)을 차지해
-   어떤 폰 폭에서도 오른쪽 끝이 '최신순' 오른쪽 끝과 1px도 어긋나지 않는다. */
+/* 폰: 순서는 [대기 중·처리 완료 · 마감 임박순·최신순] → [전체·보고·요청 사항·결재 사항] → [검색란] → 결재 카드.
+   검색란은 분류 칩 줄 바로 아래에서 아래 결재 카드와 같은 폭(100%)을 꽉 채운다.
+   두 정렬 줄은 inline-grid 묶음이라 어떤 폰 폭에서도 한 줄에 나란히 남는다. */
 @media (max-width:720px){
   .a-filters{display:inline-grid;grid-template-columns:auto auto;gap:8px 4px;align-items:center;justify-items:start;max-width:100%;min-width:0}
-  .subbar .a-filters > .a-search{grid-column:1 / -1;width:100%;max-width:none;min-width:0;gap:6px 10px;contain:inline-size}
-  .subbar .a-filters .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
-  .subbar .a-filters .a-search-count{margin-left:2px}
+  .subbar > .a-search{flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;gap:6px 10px;order:3}
+  .subbar > .a-search .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
+  .subbar > .a-search .a-search-count{margin-left:2px}
 }
-/* 아주 크게에서는 두 정렬 줄이 폭을 넘어 줄마다 쌓이므로, 한 칸짜리 그리드로 폭을 꽉 채워
-   두 줄·검색란의 오른쪽 끝을 모두 같게 맞춘다(겹침·넘침 없음) */
+/* 아주 크게에서는 두 정렬 줄이 폭을 넘어 줄마다 쌓이므로, 한 칸짜리 그리드로 폭을 꽉 채운다 */
 @media (max-width:720px){
   html[data-font="xl"] .a-filters{display:grid;grid-template-columns:auto;justify-items:stretch;width:100%;gap:8px;max-width:100%}
   html[data-font="xl"] .a-filters > .seg button{flex:1 1 auto;justify-content:center}
-  html[data-font="xl"] .subbar .a-filters > .a-search{width:100%;max-width:none;gap:6px 10px;contain:inline-size}
-  html[data-font="xl"] .subbar .a-filters .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
+  html[data-font="xl"] .subbar > .a-search .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
 }
 /* 글씨 아주 크게에서는 알약만 조금 넓혀 안내 문구가 잘리지 않게 (건수 문구가 붙으면 다시 줄어든다) */
 html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-width:260px}
@@ -1153,7 +1151,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .tab-count{min-width:24px;height:24px;font-size:calc(14px * var(--fs));padding:0 6px}
   .seg button{font-size:calc(16px * var(--fs));padding:9px 12px}
   .chip{font-size:calc(15.5px * var(--fs));padding:7px 12px}
-  .chip-set{margin-left:0;order:3;width:100%}
+  .chip-set{margin-left:0;order:2;width:100%}
   .card{padding:17px;border-radius:20px}
   .a-title{font-size:calc(20px * var(--fs))}
   .a-meta{font-size:calc(15px * var(--fs))}
@@ -2813,9 +2811,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
     var v = approvalView();
 
+    /* 검색란은 분류 칩 줄(chip-set) 뒤에 둔다 — 폰에서는 [정렬 줄] → [분류 칩] → [검색란] → 카드 순서가 된다.
+       PC는 아래에서 검색란을 탭 바 오른쪽 빈자리로 옮긴다. */
     var toolbar = '<div class="subbar">' +
-      /* 폰에서는 두 정렬 줄과 검색란이 한 묶음(a-filters)이 되어,
-         검색란 폭이 윗줄(대기 중 ~ 최신순) 폭과 자동으로 딱 맞는다. 데스크톱은 display:contents로 예전 그대로. */
       '<div class="a-filters">' +
       '<span class="seg" role="group" aria-label="결재 상태">' +
         '<button type="button" data-action="approval-filter" data-filter="pending" class="' + (approvalFilter === 'pending' ? 'is-on' : '') + '">대기 중 ' + v.pendingCount + '</button>' +
@@ -2825,7 +2823,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" data-action="approval-sort" data-sort="due" class="' + (approvalSort === 'due' ? 'is-on' : '') + '">' + ICON.clock + '마감 임박순</button>' +
         '<button type="button" data-action="approval-sort" data-sort="new" class="' + (approvalSort === 'new' ? 'is-on' : '') + '">최신순</button>' +
       '</span>' +
-      approvalSearchBar(v) +
       '</div>' +
       '<span class="chip-set">' +
         ['all'].concat(CATEGORIES).map(function(c){
@@ -2833,15 +2830,16 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           return '<button type="button" class="chip' + (categoryFilter === c ? ' is-on' : '') + '" data-action="category" data-category="' + esc(c) + '">' + esc(label) + '</button>';
         }).join('') +
       '</span>' +
+      approvalSearchBar(v) +
     '</div>';
 
     el.innerHTML = toolbar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
 
     /* PC에서는 검색란을 탭 바 오른쪽 빈자리로 옮긴다(요청 사항일 때만 생기므로 탭이 바뀌면 사라진다).
-       폰은 지금처럼 정렬 줄 아래 그대로 둔다. */
+       폰은 분류 칩 줄 바로 아래에 그대로 둔다. */
     var slot = document.getElementById('tabsSearchSlot');
     if(slot){
-      var searchEl = el.querySelector('.a-filters > .a-search');
+      var searchEl = el.querySelector('.subbar > .a-search');
       slot.innerHTML = '';
       if(searchEl && !isNarrowView()) slot.appendChild(searchEl);
     }
