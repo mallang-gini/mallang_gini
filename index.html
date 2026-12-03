@@ -1541,7 +1541,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var approvalFilter = 'pending';     // pending | done
   var approvalSort = 'due';           // due(마감 임박순) | new(최신순)
   var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항
-  var approvalQuery = '';             // 결재함 > 요청 사항 검색어
+  var approvalQuery = '';             // 결재함 > 요청 사항 검색어 (Enter 로 적용된 값)
+  var approvalDraft = '';             // 검색 입력칸에 타이핑 중인 값 (아직 검색에 적용되지 않음)
   var memberFilter = null;            // member key | null
   var openReason = null;              // {id, kind}
   var assignMessage = null;           // {type, text, details:[]}
@@ -2791,9 +2792,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '<div class="a-search-box">' +
         '<span class="a-search-ico" aria-hidden="true">' + ICON.search + '</span>' +
         '<input id="approvalSearchInput" class="a-search-input" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"' +
-          ' data-draft="approval-search" value="' + esc(approvalQuery) + '"' +
+          ' data-draft="approval-search" value="' + esc(approvalDraft) + '"' +
           ' placeholder="제목·내용 검색" aria-label="요청 사항 검색">' +
-        '<button type="button" class="a-search-clear" id="approvalSearchClear" data-action="clear-approval-search" aria-label="검색어 지우기"' + (approvalQuery ? '' : ' hidden') + '>' + ICON.x + '</button>' +
+        '<button type="button" class="a-search-clear" id="approvalSearchClear" data-action="clear-approval-search" aria-label="검색어 지우기"' + (approvalDraft ? '' : ' hidden') + '>' + ICON.x + '</button>' +
       '</div>' +
       '<span class="a-search-count" id="approvalSearchCount"' + (v.q && v.show.length ? '' : ' hidden') + '>' + (v.q && v.show.length ? v.show.length + '건 찾았어요' : '') + '</span>' +
     '</div>';
@@ -2854,7 +2855,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return v.show.length ? v.show.map(approvalCard).join('') : emptyApprovals(v);
   }
 
-  /* 검색어가 바뀔 때 — 입력칸은 그대로 두고 목록·건수만 다시 그린다(커서가 튀지 않게). */
+  /* 검색어가 적용될 때(Enter) — 입력칸은 그대로 두고 목록·건수만 다시 그린다(커서가 튀지 않게). */
   function refreshApprovalResults(){
     var v = approvalView();
     var box = document.getElementById('approvalList');
@@ -2865,11 +2866,20 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       else { count.textContent = ''; count.hidden = true; }
     }
     var clearBtn = document.getElementById('approvalSearchClear');
-    if(clearBtn) clearBtn.hidden = !approvalQuery;
+    if(clearBtn) clearBtn.hidden = !approvalDraft;
+  }
+
+  /* Enter(또는 모바일 키보드의 검색 키)를 눌렀을 때만 입력칸의 문자열을 실제 검색어로 확정한다. */
+  function applyApprovalSearch(){
+    var inp = document.getElementById('approvalSearchInput');
+    if(inp && typeof inp.value === 'string') approvalDraft = inp.value;
+    approvalQuery = approvalDraft;
+    refreshApprovalResults();
   }
 
   function clearApprovalSearch(){
     approvalQuery = '';
+    approvalDraft = '';
     var inp = document.getElementById('approvalSearchInput');
     if(inp) inp.value = '';
     refreshApprovalResults();
@@ -3778,6 +3788,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     memberFilter = null;          // 카드에 적힌 숫자 그대로 보이게
     categoryFilter = 'all';
     approvalQuery = '';
+    approvalDraft = '';
     chatMessage = null;
     renderAll();
     scrollToPanel();
@@ -4394,14 +4405,22 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       }else if(kind === 'cal-edit-memo'){
         if(calEdit){ calEdit.memo = value; }
       }else if(kind === 'approval-search'){
-        approvalQuery = value;
-        refreshApprovalResults();
+        /* 타이핑 중에는 입력칸 값만 들고 있는다 — Enter 를 눌러야 아래 목록이 바뀐다. */
+        approvalDraft = value;
+        var clearNow = document.getElementById('approvalSearchClear');
+        if(clearNow) clearNow.hidden = !approvalDraft;
       }else{
         setDraft(kind, null, value);
       }
     });
 
     document.addEventListener('keydown', function(e){
+      /* 요청 사항 검색: Enter 로 검색 적용 (한글 IME 조합 중에는 조합 확정용 Enter 이므로 넘긴다) */
+      if(e.key === 'Enter' && e.target && e.target.id === 'approvalSearchInput' && !e.isComposing && e.keyCode !== 229){
+        e.preventDefault();
+        applyApprovalSearch();
+        return;
+      }
       /* 단톡방: Enter 로 바로 전송 (한글 조합 중에는 보내지 않아요) */
       if(e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'chatInput'){
         e.preventDefault();
