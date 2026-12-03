@@ -400,10 +400,11 @@ a{color:inherit}
 
 /* 결재함 요청 사항 검색 */
 .a-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
-/* 요청 사항: 검색칸이 정렬(최신순)과 카테고리 칩(전체) 사이에 들어간다 */
-.subbar .a-search{flex:1 1 200px;min-width:0;max-width:520px;margin:0}
-.subbar .a-search-box{max-width:none}
-.a-search-box{position:relative;display:flex;align-items:center;flex:1 1 240px;max-width:520px;min-width:0}
+/* 요청 사항: 검색칸이 정렬(최신순)과 카테고리 칩(전체) 사이에 들어간다.
+   짧은 키워드(카페·클로드) 위주 검색이라 폭을 콤팩트하게 잡는다 —
+   알약 220px, 건수 문구가 붙어도 360px 안에서 알약이 줄어들며 한 줄 유지. */
+.subbar .a-search{flex:0 1 auto;min-width:0;max-width:360px;margin:0}
+.a-search-box{position:relative;display:flex;align-items:center;flex:0 1 220px;width:220px;max-width:240px;min-width:150px}
 .a-search-ico{position:absolute;left:14px;display:inline-flex;color:#B58D9C;pointer-events:none}
 .a-search-ico svg{width:17px;height:17px;display:block}
 .a-search-input{
@@ -426,9 +427,10 @@ a{color:inherit}
 .a-search-count{font-size:calc(14.5px * var(--fs));font-weight:700;color:var(--pink-ink);white-space:nowrap}
 #approvalList{display:flex;flex-direction:column;gap:12px}
 .search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
-@media (max-width:720px){ .a-search-box{max-width:none} }
-/* 폰에서는 검색칸이 정렬 줄과 카테고리 칩 줄 사이에서 한 줄을 통째로 쓴다 */
-@media (max-width:720px){ .subbar .a-search{flex:1 1 100%} }
+/* 폰에서도 검색칸은 한 줄을 통째로 쓰지 않고 콤팩트한 폭으로 정렬 줄과 카테고리 칩 줄 사이에 놓인다 */
+@media (max-width:720px){ .subbar .a-search{flex:0 1 auto} }
+/* 글씨 아주 크게에서는 알약만 조금 넓혀 안내 문구가 잘리지 않게 (건수 문구가 붙으면 다시 줄어든다) */
+html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-width:260px}
 
 /* ============ cards ============ */
 .card{
@@ -2702,7 +2704,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<span class="a-search-ico" aria-hidden="true">' + ICON.search + '</span>' +
         '<input id="approvalSearchInput" class="a-search-input" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"' +
           ' data-draft="approval-search" value="' + esc(approvalQuery) + '"' +
-          ' placeholder="요청 사항 검색 — 제목·담당자·내용" aria-label="요청 사항 검색">' +
+          ' placeholder="제목·내용 검색" aria-label="요청 사항 검색">' +
         '<button type="button" class="a-search-clear" id="approvalSearchClear" data-action="clear-approval-search" aria-label="검색어 지우기"' + (approvalQuery ? '' : ' hidden') + '>' + ICON.x + '</button>' +
       '</div>' +
       '<span class="a-search-count" id="approvalSearchCount"' + (v.q && v.show.length ? '' : ' hidden') + '>' + (v.q && v.show.length ? v.show.length + '건 찾았어요' : '') + '</span>' +
