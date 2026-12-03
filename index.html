@@ -20,6 +20,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff2">
+<link rel="stylesheet" href="fonts.css?v=1">
 <style>
 /* ============ tokens ============ */
 :root{
@@ -170,9 +173,9 @@ a{color:inherit}
 .eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 3px rgba(200,109,138,.14)}
 .hero-grid{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:12px}
 .hero h1{
-  font-family:var(--font);
+  font-family:'NanumSquareRound', var(--font);
   font-size:clamp(34px,4.4vw,54px);font-size:calc(clamp(34px,4.4vw,54px) * var(--fs));
-  font-weight:700;letter-spacing:-.03em;line-height:1.26;
+  font-weight:800;letter-spacing:-.02em;line-height:1.26;
   color:var(--ink);word-break:keep-all;overflow-wrap:break-word;
 }
 .br-mobile{display:none}
@@ -217,6 +220,13 @@ a{color:inherit}
 .stat-value{font-size:calc(32px * var(--fs));font-weight:750;letter-spacing:-.035em;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink)}
 .stat-value small{font-size:calc(15px * var(--fs));font-weight:650;color:var(--muted);letter-spacing:0;margin-left:4px}
 .stat-sub{font-size:calc(14.5px * var(--fs));color:var(--muted-2);letter-spacing:-.01em;line-height:1.5;word-break:keep-all}
+/* 요약 카드의 구분자 — PC에서는 `·` 앞뒤를 시원하게 띄우고, 폰은 기존 간격을 그대로 둔다 */
+.stat-dot{display:inline-block;margin:0 .12em;color:#C4A9B1}
+@media (min-width:721px){
+  .stat-sub .stat-dot{margin:0 .34em}
+  /* 글씨 아주 크게에서는 카드 한 줄에 들어가도록 구분자 간격을 줄인다 */
+  html[data-font="xl"] .stat-sub .stat-dot{margin:0 .16em}
+}
 .stat-bar{margin-top:10px;height:6px;border-radius:99px;background:#F1E5E9;overflow:hidden}
 .stat-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#DCAFC0,#C0778F)}
 
@@ -244,7 +254,7 @@ a{color:inherit}
 .org-toggle:active{transform:translateY(1px)}
 .org-toggle::after{content:"\25BE";font-size:calc(11px * var(--fs));line-height:1;opacity:.7}
 .org.is-collapsed .org-toggle::after{content:"\25B8"}
-.org-top{display:flex;justify-content:center;margin-top:30px}
+.org-top{display:flex;justify-content:center;margin-top:46px}
 .ceo-card{
   position:relative;overflow:hidden;
   width:100%;max-width:calc((100% - 20px) / 3);border-radius:18px;padding:20px 22px;
@@ -2024,8 +2034,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       if(count[a.category] === undefined) count[a.category] = 0;
       count[a.category] += 1;
     });
-    return '보고\u00A0' + count['보고'] + '·요청\u00A0' + count['요청 사항'] + '·결재\u00A0' + count['결재 사항'];
+    return '보고\u00A0' + count['보고'] + dot() + '요청\u00A0' + count['요청 사항'] + dot() + '결재\u00A0' + count['결재 사항'];
   }
+
+  /* 요약 카드 구분자 — 마크업으로 두어 PC에서만 `·` 앞뒤 간격을 넓힌다 */
+  function dot(){ return '<span class="stat-dot">\u00B7</span>'; }
 
   function statCard(target, label, value, unit, sub, bar){
     var where = target === 'pending' ? '결재함 · 대기 중'
@@ -2062,7 +2075,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       statCard('pending', '결재 대기', String(pending), '건', approvalSubText(), null) +
       statCard('todos', '오늘 할 일', String(doneTodos), '/ ' + totalTodos + '건', totalTodos ? pct + '% 완료' : '오늘 등록된 할 일이 없어요', pct) +
       statCard('instructions', '지시사항', String(doneIns), '/ ' + totalIns + '건', totalIns ? insPct + '% 완료 (대기\u00A0' + openIns + '건)' : '내린 지시사항이 없어요', insPct) +
-      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + '·' : '') + '승인\u00A0' + approved + '·보류\u00A0' + held + '·반려\u00A0' + rejected, null);
+      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + dot() : '') + '승인\u00A0' + approved + dot() + '보류\u00A0' + held + dot() + '반려\u00A0' + rejected, null);
   }
 
   function memberCard(m){
