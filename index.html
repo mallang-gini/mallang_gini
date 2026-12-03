@@ -398,6 +398,33 @@ a{color:inherit}
 .chip:hover{color:var(--ink);background:#F7EFF2}
 .chip.is-on{background:#FFFDFC;border-color:#E3CBD3;color:var(--pink-deep);box-shadow:0 0 0 3px rgba(200,109,138,.08), var(--shadow-sm)}
 
+/* 결재함 요청 사항 검색 */
+.a-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+.a-search-box{position:relative;display:flex;align-items:center;flex:1 1 240px;max-width:520px;min-width:0}
+.a-search-ico{position:absolute;left:14px;display:inline-flex;color:#B58D9C;pointer-events:none}
+.a-search-ico svg{width:17px;height:17px;display:block}
+.a-search-input{
+  width:100%;min-width:0;border:1px solid var(--line);border-radius:999px;
+  padding:11px 44px 11px 40px;margin:0;
+  font-family:var(--font);font-size:calc(16px * var(--fs));line-height:1.5;color:var(--ink);
+  background:#FEFAF8;transition:border-color .16s,box-shadow .16s,background .16s;
+  -webkit-appearance:none;appearance:none;
+}
+.a-search-input::placeholder{color:#B39EA6;font-size:calc(15px * var(--fs))}
+.a-search-input:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;box-shadow:0 0 0 3px rgba(200,109,138,.11)}
+.a-search-input::-webkit-search-cancel-button,.a-search-input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.a-search-clear{
+  position:absolute;right:8px;width:28px;height:28px;padding:0;border:0;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#F1E2E8;color:var(--pink-ink);cursor:pointer;transition:background .16s,color .16s;
+}
+.a-search-clear svg{width:13px;height:13px;display:block}
+.a-search-clear:hover,.a-search-clear:focus-visible{background:#EAD3DC;color:var(--pink-deep)}
+.a-search-count{font-size:calc(14.5px * var(--fs));font-weight:700;color:var(--pink-ink);white-space:nowrap}
+#approvalList{display:flex;flex-direction:column;gap:12px}
+.search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
+@media (max-width:720px){ .a-search-box{max-width:none} }
+
 /* ============ cards ============ */
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:22px;
@@ -1340,6 +1367,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     x:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>',
     eye:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.7 8S4.1 3.9 8 3.9 14.3 8 14.3 8 11.9 12.1 8 12.1 1.7 8 1.7 8z"/><circle cx="8" cy="8" r="1.8"/></svg>',
     link:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 11.4l6.8-6.8"/><path d="M6.2 4.6h5.2v5.2"/></svg>',
+    search:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3l3.2 3.2"/></svg>',
     trash:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.5h10.4"/><path d="M6.2 4.5V3.3c0-.4.3-.7.7-.7h2.2c.4 0 .7.3.7.7v1.2"/><path d="M4.5 4.5l.5 7.9c0 .5.4.9.9.9h4.2c.5 0 .9-.4.9-.9l.5-7.9"/></svg>',
     undo:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 6.6h6.1a3.4 3.4 0 0 1 0 6.8H6.2"/><path d="M6 3.6L3 6.6l3 3"/></svg>',
     clock:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.7V8l2.2 1.5"/></svg>',
@@ -1419,6 +1447,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var approvalFilter = 'pending';     // pending | done
   var approvalSort = 'due';           // due(마감 임박순) | new(최신순)
   var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항
+  var approvalQuery = '';             // 결재함 > 요청 사항 검색어
   var memberFilter = null;            // member key | null
   var openReason = null;              // {id, kind}
   var assignMessage = null;           // {type, text, details:[]}
@@ -2607,15 +2636,42 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return pendingApprovals().filter(function(a){ return daysLeft(a) === 0; }).length;
   }
 
-  function renderApprovals(el){
+  /* 요청 사항 검색 — 제목·담당자·fields 내용·ID·마감일을 한 번에 훑는다.
+     낱말을 여러 개 넣으면 모두 들어 있는 건만 보여 줍니다. */
+  function approvalQueryTrim(){
+    return String(approvalQuery || '').replace(/\s+/g, ' ').trim();
+  }
+  function normSearch(v){
+    return String(v === null || v === undefined ? '' : v).toLowerCase();
+  }
+  function approvalSearchText(a){
+    var m = memberOf(a.from);
+    var parts = [a.title, a.category, a.id, a.from, m.name, m.title, a.memo, a.link];
+    if(a.deadline) parts.push(fmtDate(a.deadline), a.deadline);
+    (a.fields || []).forEach(function(f){ parts.push(f.label, f.value); });
+    return normSearch(parts.join(' '));
+  }
+  function approvalMatches(a, q){
+    var hay = approvalSearchText(a);
+    var tokens = normSearch(q).split(' ').filter(Boolean);
+    for(var i = 0; i < tokens.length; i++){
+      if(hay.indexOf(tokens[i]) < 0) return false;
+    }
+    return true;
+  }
+  /* 지금 화면(상태·분류·검색어·담당자)에 맞는 목록을 한 곳에서 계산한다. */
+  function approvalView(){
     var list = byMember(state.approvals, memberFilter);
     var pendingCount = list.filter(function(a){ return a.status === 'pending'; }).length;
-    var doneCount = list.length - pendingCount;
+    var q = categoryFilter === '요청 사항' ? approvalQueryTrim() : '';
     var show = list.filter(function(a){
       return approvalFilter === 'pending' ? a.status === 'pending' : a.status !== 'pending';
     });
     if(categoryFilter !== 'all'){
       show = show.filter(function(a){ return a.category === categoryFilter; });
+    }
+    if(q){
+      show = show.filter(function(a){ return approvalMatches(a, q); });
     }
     show = show.slice().sort(function(a, b){
       if(approvalSort === 'due'){
@@ -2629,11 +2685,35 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       }
       return new Date(b.decidedAt || b.date).getTime() - new Date(a.decidedAt || a.date).getTime();
     });
+    return { list:list, pendingCount:pendingCount, doneCount:list.length - pendingCount, show:show, q:q };
+  }
+
+  function approvalSearchBar(v){
+    if(categoryFilter !== '요청 사항') return '';
+    return '<div class="a-search" role="search">' +
+      '<div class="a-search-box">' +
+        '<span class="a-search-ico" aria-hidden="true">' + ICON.search + '</span>' +
+        '<input id="approvalSearchInput" class="a-search-input" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"' +
+          ' data-draft="approval-search" value="' + esc(approvalQuery) + '"' +
+          ' placeholder="요청 사항 검색 — 제목·담당자·내용" aria-label="요청 사항 검색">' +
+        '<button type="button" class="a-search-clear" id="approvalSearchClear" data-action="clear-approval-search" aria-label="검색어 지우기"' + (approvalQuery ? '' : ' hidden') + '>' + ICON.x + '</button>' +
+      '</div>' +
+      '<span class="a-search-count" id="approvalSearchCount"' + (v.q && v.show.length ? '' : ' hidden') + '>' + (v.q && v.show.length ? v.show.length + '건 찾았어요' : '') + '</span>' +
+    '</div>';
+  }
+
+  function renderApprovals(el){
+    var active = document.activeElement;
+    var keepSearch = !!(active && active.id === 'approvalSearchInput');
+    var caret = null;
+    if(keepSearch){ try{ caret = active.selectionStart; }catch(e){} }
+
+    var v = approvalView();
 
     var toolbar = '<div class="subbar">' +
       '<span class="seg" role="group" aria-label="결재 상태">' +
-        '<button type="button" data-action="approval-filter" data-filter="pending" class="' + (approvalFilter === 'pending' ? 'is-on' : '') + '">대기 중 ' + pendingCount + '</button>' +
-        '<button type="button" data-action="approval-filter" data-filter="done" class="' + (approvalFilter === 'done' ? 'is-on' : '') + '">처리 완료 ' + doneCount + '</button>' +
+        '<button type="button" data-action="approval-filter" data-filter="pending" class="' + (approvalFilter === 'pending' ? 'is-on' : '') + '">대기 중 ' + v.pendingCount + '</button>' +
+        '<button type="button" data-action="approval-filter" data-filter="done" class="' + (approvalFilter === 'done' ? 'is-on' : '') + '">처리 완료 ' + v.doneCount + '</button>' +
       '</span>' +
       '<span class="seg" role="group" aria-label="정렬">' +
         '<button type="button" data-action="approval-sort" data-sort="due" class="' + (approvalSort === 'due' ? 'is-on' : '') + '">' + ICON.clock + '마감 임박순</button>' +
@@ -2647,12 +2727,57 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '</span>' +
     '</div>';
 
-    var body = show.length ? show.map(approvalCard).join('') : emptyApprovals();
+    el.innerHTML = toolbar + approvalSearchBar(v) + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
 
-    el.innerHTML = toolbar + body;
+    /* 검색 중 서버 동기화로 화면이 다시 그려져도 커서 자리를 잃지 않게 */
+    if(keepSearch){
+      var inp = document.getElementById('approvalSearchInput');
+      if(inp){
+        try{ inp.focus(); }catch(e){}
+        if(caret !== null && caret !== undefined){ try{ inp.setSelectionRange(caret, caret); }catch(e){} }
+      }
+    }
   }
 
-  function emptyApprovals(){
+  function approvalListHtml(v){
+    return v.show.length ? v.show.map(approvalCard).join('') : emptyApprovals(v);
+  }
+
+  /* 검색어가 바뀔 때 — 입력칸은 그대로 두고 목록·건수만 다시 그린다(커서가 튀지 않게). */
+  function refreshApprovalResults(){
+    var v = approvalView();
+    var box = document.getElementById('approvalList');
+    if(box) box.innerHTML = approvalListHtml(v);
+    var count = document.getElementById('approvalSearchCount');
+    if(count){
+      if(v.q && v.show.length){ count.textContent = v.show.length + '건 찾았어요'; count.hidden = false; }
+      else { count.textContent = ''; count.hidden = true; }
+    }
+    var clearBtn = document.getElementById('approvalSearchClear');
+    if(clearBtn) clearBtn.hidden = !approvalQuery;
+  }
+
+  function clearApprovalSearch(){
+    approvalQuery = '';
+    var inp = document.getElementById('approvalSearchInput');
+    if(inp) inp.value = '';
+    refreshApprovalResults();
+    if(inp){ try{ inp.focus(); }catch(e){} }
+  }
+
+  function emptyApprovals(v){
+    v = v || approvalView();
+    if(v.q){
+      var otherLabel = approvalFilter === 'pending' ? '처리 완료' : '대기 중';
+      var others = byMember(state.approvals, memberFilter).filter(function(a){
+        if(a.category !== '요청 사항') return false;
+        var sameSide = approvalFilter === 'pending' ? a.status !== 'pending' : a.status === 'pending';
+        return sameSide && approvalMatches(a, v.q);
+      }).length;
+      return '<div class="empty search-empty"><strong>‘' + esc(v.q) + '’에 맞는 요청 사항이 없어요</strong>' +
+        '<p>다른 낱말로 찾아보거나 검색어를 지워 보세요.' + (others ? '<br>' + otherLabel + ' 목록에 ' + others + '건 있어요.' : '') + '</p>' +
+        '<button type="button" class="btn" data-action="clear-approval-search">검색어 지우기</button></div>';
+    }
     if(approvalFilter === 'done'){
       return '<div class="empty"><strong>아직 처리한 결재가 없어요</strong><p>승인·보류·반려한 결재는 여기에 남아서 언제든 다시 볼 수 있어요.</p></div>';
     }
@@ -3542,6 +3667,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     }
     memberFilter = null;          // 카드에 적힌 숫자 그대로 보이게
     categoryFilter = 'all';
+    approvalQuery = '';
     chatMessage = null;
     renderAll();
     scrollToPanel();
@@ -3569,6 +3695,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
   function setCategory(next){
     categoryFilter = next && CATEGORIES.indexOf(next) >= 0 ? next : 'all';
+    if(categoryFilter !== '요청 사항') approvalQuery = '';
     renderPanel();
   }
   function setMemberFilter(key){
@@ -3891,6 +4018,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     tab = 'approvals';
     approvalFilter = 'pending';
     categoryFilter = 'all';
+    approvalQuery = '';
     memberFilter = null;
     touch();
     renderAll();
@@ -4044,6 +4172,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'approval-filter': setApprovalFilter(el.getAttribute('data-filter')); break;
       case 'approval-sort': setApprovalSort(el.getAttribute('data-sort')); break;
       case 'category': setCategory(el.getAttribute('data-category')); break;
+      case 'clear-approval-search': clearApprovalSearch(); break;
       case 'memo-chip': appendMemoChip(id, el.getAttribute('data-text')); break;
       case 'assign-chip': insertAssignee(el.getAttribute('data-member')); break;
       case 'direct': setApprovalStatus(id, 'direct'); break;
@@ -4144,6 +4273,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         if(calEdit){ calEdit.date = value; }
       }else if(kind === 'cal-edit-memo'){
         if(calEdit){ calEdit.memo = value; }
+      }else if(kind === 'approval-search'){
+        approvalQuery = value;
+        refreshApprovalResults();
       }else{
         setDraft(kind, null, value);
       }
@@ -4213,7 +4345,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   window.MGD = {
     version: VERSION,
     getState: function(){ return clone(state); },
-    getUi: function(){ return { tab:tab, approvalFilter:approvalFilter, approvalSort:approvalSort, categoryFilter:categoryFilter, memberFilter:memberFilter, chatTarget:chatTarget, orgOpen:orgIsOpen() }; },
+    getUi: function(){ return { tab:tab, approvalFilter:approvalFilter, approvalSort:approvalSort, categoryFilter:categoryFilter, approvalQuery:approvalQuery, memberFilter:memberFilter, chatTarget:chatTarget, orgOpen:orgIsOpen() }; },
     getFontScale: function(){ return fontScale; },
     setFontScale: applyFontScale,
     cycleFontScale: cycleFontScale,
