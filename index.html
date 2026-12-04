@@ -258,8 +258,10 @@ a{color:inherit}
 /* 알약 안쪽: 왼쪽 'AI 직원 6명', 가운데 점, 오른쪽 '조직도 보기/접기' */
 .org-toggle-who,.org-toggle-act{white-space:nowrap}
 .org-toggle-dot{opacity:.45;font-weight:600}
-/* 화살표는 글자 바로 뒤에 붙여 한 덩어리로 읽히게 하고, 알약 좌우 여백은 같게 둔다 —
-   그래서 글자+화살표 잉크가 알약 가운데에 온다(확대 캡처 실측: 좌우 차이 0.5px 이내, 화살표도 세로 가운데) */
+/* 화살표는 글자 바로 뒤에 붙여 한 덩어리로 읽히게 한다.
+   ▸/▾ 삼각형은 글리프 오른쪽에 빈 공간이 남아 오른쪽 여백이 넓어 보이므로,
+   PC에서는 좌우 숫자를 똑같이 두지 않고 왼쪽을 4px 넓게(padding-left:18px, padding-right:14px)
+   잡아 눈으로 볼 때 좌우 공백이 균형 잡힌 정중앙으로 보이게 보정한다(폰은 기존 값 그대로). */
 /* 폰에서는 'AI 직원 6명 · '을 숨기고 '조직도 보기 ▸ / 조직도 접기 ▾'만 남긴다 */
 @media (max-width:720px){
   .org-toggle-who,.org-toggle-dot{display:none}
@@ -275,7 +277,7 @@ a{color:inherit}
   .org-head>div{flex:1 1 auto;min-width:0}
   /* 안내는 알약 대신 조용한 글씨로 — 눌리는 건 토글 하나로 보이게 */
   .org-hint{margin-left:auto;background:transparent;border:0;padding:0;color:var(--muted-2);font-weight:650;letter-spacing:-.01em}
-  .org-toggle{flex:0 0 auto;font-size:calc(15px * var(--fs));padding:10px 16px}
+  .org-toggle{flex:0 0 auto;font-size:calc(15px * var(--fs));padding:10px 14px 10px 18px}
   /* 접힘·펼침 모두 위아래 공백을 같게 유지한다 */
   .org.is-collapsed + .workspace{margin-top:32px}
 }
