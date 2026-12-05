@@ -1017,25 +1017,28 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-labels{display:none}
 .cal-more-txt{display:none}
 @media (min-width:721px){
-  .cal-grid{gap:6px}
-  .cal-day{min-height:112px;padding:7px 8px 8px;align-items:stretch;justify-content:flex-start;gap:5px;border-radius:14px}
+  .modal-card.cal-card{width:min(1220px,96vw);max-height:95vh}
+  .cal-head{padding:11px 18px 9px}
+  .cal-body{padding:10px 16px 16px}
+  .cal-grid{gap:5px}
+  .cal-day{min-height:88px;padding:5px 7px 6px;align-items:stretch;justify-content:flex-start;gap:3px;border-radius:12px}
   .cal-day-top{justify-content:space-between;align-items:baseline;gap:5px;margin-bottom:1px}
   .cal-day-hol{
     display:block;font-size:11.5px;font-weight:700;color:var(--pink-deep);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72%;text-align:right;
   }
   .cal-dots,.cal-more-dot{display:none}
-  .cal-labels{display:flex;flex-direction:column;gap:3px;width:100%;min-width:0}
+  .cal-labels{display:flex;flex-direction:column;gap:2.5px;width:100%;min-width:0}
   .cal-ev-chip{
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-    font-size:calc(12px * var(--fs));font-weight:600;line-height:1.32;
-    padding:3px 6px;border-radius:6px;text-align:left;word-break:keep-all;
+    font-size:calc(11.5px * var(--fs));font-weight:600;line-height:1.25;
+    padding:2px 5px;border-radius:5px;text-align:left;word-break:keep-all;
     background:#EEF8F4;color:#27634D;border-left:3px solid var(--mint);
   }
   .cal-ev-chip.is-ev{background:#FDF1F5;color:#7D3950;border-left-color:var(--pink-strong)}
   .cal-ev-chip.is-done{opacity:.5;text-decoration:line-through}
   .cal-ev-chip-time{font-weight:750;margin-right:3px;font-variant-numeric:tabular-nums}
-  .cal-more-txt{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-align:left;padding-left:2px}
+  .cal-more-txt{display:block;font-size:11px;font-weight:700;color:var(--muted);text-align:left;padding-left:2px}
 }
 .cal-more{font-size:calc(10.5px * var(--fs));font-weight:700;color:var(--muted);line-height:1}
 .cal-legend{
