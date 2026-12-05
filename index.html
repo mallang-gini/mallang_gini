@@ -2252,7 +2252,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(!el) return;
     var scoped = {
       approvals: byMember(state.approvals, memberFilter).filter(function(a){ return a.status === 'pending'; }).length,
-      todos: byMember(state.todos, memberFilter).length,
+      todos: byMember(state.todos, memberFilter).filter(function(t){ return t.status !== 'done'; }).length,
       instructions: byMember(state.instructions, memberFilter).filter(function(i){ return !i.done; }).length
     };
     var items = [
