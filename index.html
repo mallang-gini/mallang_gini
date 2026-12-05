@@ -2553,7 +2553,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" class="cal-filter' + (calFilter === 'all' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="all">전체</button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'due' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="due"><span class="cal-dot"></span><span>업무</span></button>' +
-        (isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">📋 월간 목록</button>' : '') +
+        (isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">' + (calFilter === 'ev' ? '📋 내 일정 목록' : '📋 업무 목록') + '</button>' : '') +
       '</div>' +
       (!isPcCal ? '<div class="cal-detail-inline">' + calDetailHtml(map, calSelected, false) + '</div>' : '') +
       (isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card" role="dialog" aria-modal="true">' + calDetailHtml(map, calSelected, true) + '</div></div>' : '');
