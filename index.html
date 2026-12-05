@@ -1016,7 +1016,25 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-day-hol{display:none}
 .cal-labels{display:none}
 .cal-more-txt{display:none}
+.cal-pop-wrap{display:none}
 @media (min-width:721px){
+  .cal-detail-inline{display:none}
+  .cal-pop-wrap{
+    position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:20px;
+    background:rgba(61,37,45,.26);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  }
+  .cal-pop-card{
+    width:min(480px,92vw);max-height:84vh;overflow-y:auto;
+    background:#FFFDFC;border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 22px 54px rgba(61,37,45,.22);padding:18px 20px 20px;
+  }
+  .cal-pop-card .cal-detail{margin-top:0;padding-top:0;border-top:0}
+  .cal-pop-close{
+    margin-left:auto;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);
+    background:#FFFDFC;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;
+    font-size:15px;line-height:1;flex:0 0 auto;
+  }
+  .cal-pop-close:hover{background:var(--pink-mist);color:var(--pink-deep)}
   .modal-card.cal-card{width:min(1220px,96vw);max-height:95vh}
   .cal-head{padding:11px 18px 9px}
   .cal-body{padding:10px 16px 16px}
@@ -2385,11 +2403,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
   function calMonthDays(y, m){ return new Date(y, m, 0).getDate(); }
 
+  var calPopOpen = false;
+  var calPopMode = 'day';
   function openCalendar(){
     var t = new Date();
     if(!calCursor || !calCursor.y) calCursor = { y:t.getFullYear(), m:t.getMonth() + 1 };
     if(!parseISODay(calSelected)) calSelected = isoOf(t.getFullYear(), t.getMonth() + 1, t.getDate());
     calError = '';
+    calPopOpen = false;
+    calPopMode = 'day';
     renderCalendar();
     var modal = document.getElementById('calendarModal');
     if(modal) modal.hidden = false;
@@ -2403,7 +2425,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(modal) modal.hidden = true;
     var btn = document.getElementById('calendarBtn');
     if(btn) btn.setAttribute('aria-expanded', 'false');
+    calPopOpen = false;
     calError = '';
+  }
+  function calClosePop(){
+    calPopOpen = false;
+    calEdit = null;
+    calEditError = '';
+    renderCalendar();
   }
   function calMove(delta){
     var t = new Date();
@@ -2414,6 +2443,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     calCursor = { y:y, m:m };
     var sel = parseISODay(calSelected) || { d:1 };
     calSelected = isoOf(y, m, Math.min(sel.d, calMonthDays(y, m)));
+    calPopOpen = false;
     calError = '';
     renderCalendar();
   }
@@ -2421,6 +2451,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var t = new Date();
     calCursor = { y:t.getFullYear(), m:t.getMonth() + 1 };
     calSelected = isoOf(t.getFullYear(), t.getMonth() + 1, t.getDate());
+    calPopOpen = false;
     calError = '';
     renderCalendar();
   }
@@ -2429,6 +2460,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(!p) return false;
     calSelected = day;
     calCursor = { y:p.y, m:p.m };
+    calPopMode = 'day';
+    calPopOpen = true;
     calError = '';
     renderCalendar();
     return true;
@@ -2510,6 +2543,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     }
     while(cells.length % 7 !== 0) cells.push('<span class="cal-day is-blank" aria-hidden="true"></span>');
 
+    var isPcCal = window.innerWidth > 720;
     body.innerHTML =
       '<div class="cal-dow">' + CAL_DOW.map(function(d, idx){
         return '<span class="' + (idx === 0 ? 'is-sun' : idx === 6 ? 'is-sat' : '') + '">' + d + '</span>';
@@ -2519,8 +2553,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" class="cal-filter' + (calFilter === 'all' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="all">전체</button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'due' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="due"><span class="cal-dot"></span><span>업무</span></button>' +
+        (isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">📋 월간 목록</button>' : '') +
       '</div>' +
-      calDetailHtml(map, calSelected);
+      (!isPcCal ? '<div class="cal-detail-inline">' + calDetailHtml(map, calSelected, false) + '</div>' : '') +
+      (isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card" role="dialog" aria-modal="true">' + calDetailHtml(map, calSelected, true) + '</div></div>' : '');
   }
 
   function calMonthCollect(map, slot){
@@ -2541,8 +2577,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var dow = CAL_DOW[new Date(p.y, p.m - 1, p.d).getDay()];
     return '<span class="cal-day-tag">' + p.m + '/' + p.d + ' (' + dow + ')</span>';
   }
-  function calDetailHtml(map, day){
-    var isGather = calFilter !== 'all';
+  function calDetailHtml(map, day, isPop){
+    var isGather = isPop ? (calPopMode === 'gather' && calFilter !== 'all') : (calFilter !== 'all');
     var data = { events:[], approvals:[] };
     var evRows = [], apRows = [];
     if(isGather){
@@ -2559,11 +2595,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var headTitle = isGather
       ? (calCursor.m + '월 ' + (calFilter === 'ev' ? '내 일정 모아보기' : '업무 모아보기'))
       : (p.m + '월 ' + p.d + '일 (' + dow + ')');
-    var h = '<div class="cal-detail" id="calDetail">' +
+    var h = '<div class="cal-detail" id="' + (isPop ? 'calDetailPop' : 'calDetail') + '">' +
       '<div class="cal-detail-head"><h3>' + headTitle + '</h3>' +
         '<span class="cal-count">' + (total ? (calFilter === 'due' ? '업무 ' : '일정 ') + total + '건' : (calFilter === 'due' ? '업무 없음' : '일정 없음')) + '</span>' +
         (!isGather && KR_HOLIDAYS[day] ? '<span class="cal-holiday">' + esc(KR_HOLIDAYS[day]) + '</span>' : '') +
         (!isGather && day === isoDay(0) ? '<span class="cal-now">오늘</span>' : '') +
+        (isPop ? '<button type="button" class="cal-pop-close" data-action="cal-close-pop" aria-label="팝업 닫기">✕</button>' : '') +
       '</div>';
 
     if(!total) h += '<p class="cal-empty">' + (isGather ? (calCursor.m + '월에는 등록된 ' + (calFilter === 'ev' ? '내 일정이' : '업무가') + ' 아직 없어요.') : '이 날은 아직 일정이 없어요. 아래에서 바로 추가할 수 있어요.') + '</p>';
@@ -4417,7 +4454,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'cal-next': calMove(1); break;
       case 'cal-today': calToday(); break;
       case 'cal-select': calSelect(el.getAttribute('data-day')); break;
-      case 'cal-filter': calFilter = el.getAttribute('data-filter') || 'all'; renderCalendar(); break;
+      case 'cal-close-pop': calClosePop(); break;
+      case 'cal-pop-backdrop': if(e.target === el) calClosePop(); break;
+      case 'cal-open-gather': calPopMode = 'gather'; calPopOpen = true; renderCalendar(); break;
+      case 'cal-filter': calFilter = el.getAttribute('data-filter') || 'all'; calPopOpen = false; renderCalendar(); break;
       case 'cal-add-event': addCalEvent(); break;
       case 'cal-event-done': toggleCalEvent(id); break;
       case 'cal-event-edit': startCalEventEdit(id); break;
