@@ -3135,7 +3135,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     '</div>';
 
     /* 목표 체중 설정 · 수정 (인라인) */
-    h += '<div class="diet-goal-row"><span>🎯 목표 체중</span>';
+    h += '<div class="diet-goal-row"><span>' + DIET_GOAL_ICON + '목표 체중</span>';
     if(dietGoalEdit){
       h += '<input id="dietGoalInput" class="input" type="number" step="0.1" min="20" max="250" inputmode="decimal" autocomplete="off" data-draft="diet-goal" value="' +
         esc(dietGoalDraft === null ? (goal !== null ? dietFmt1(goal) : '') : dietGoalDraft) + '" aria-label="목표 체중 (kg)">' +
@@ -3174,7 +3174,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     h += '<div class="diet-card">' +
       (hideHead
         ? '<span class="diet-diff">' + esc(diffText) + '</span>'
-        : '<div class="diet-card-head"><h3>⚖️ 체중 기록</h3><span class="diet-card-day">' + esc(dietDateShort(calSelected)) + (calSelected === isoDay(0) ? ' 오늘' : '') + '</span>' +
+        : '<div class="diet-card-head"><h3>' + DIET_SCALE_ICON + '체중 기록</h3><span class="diet-card-day">' + esc(dietDateShort(calSelected)) + (calSelected === isoDay(0) ? ' 오늘' : '') + '</span>' +
             '<span class="diet-diff">' + esc(diffText) + '</span></div>') +
       '<div class="diet-weight-row">' +
         '<button type="button" class="diet-step" data-action="diet-step" data-step="-0.1" aria-label="0.1킬로그램 줄이기">-0.1</button>' +
@@ -3200,16 +3200,18 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
 
   var DIET_CHART_ICON = '<svg class="diet-ic" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.2 14.2l4.1-4.3 3.2 2.6L16.6 5.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.4 5.8h3.2V9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DIET_SCALE_ICON = '<svg class="diet-ic" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="4" stroke="currentColor" stroke-width="1.9"/><path d="M7.2 9.2a3.2 3.2 0 0 1 5.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 9.5l1.6-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var DIET_GOAL_ICON = '<svg class="diet-ic" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="3.4" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="1.2" fill="currentColor"/></svg>';
 
   /* PC: 달력 자리에 뜨는 팝업 — 날짜 기록 / 그래프·요약 */
   function dietPopHtml(){
     var isStats = calPopMode === 'diet_stats';
     var h = '<div class="diet-pop-head">' +
-      '<h3>' + (isStats ? DIET_CHART_ICON + '다이어트 그래프·요약' : '⚖️ 체중 기록') + '</h3>' +
+      '<h3>' + (isStats ? DIET_CHART_ICON + '다이어트 그래프·요약' : DIET_SCALE_ICON + '체중 기록') + '</h3>' +
       (isStats ? '' : '<span class="diet-pop-sub">' + esc(dietDateLabel(calSelected)) + '</span>') +
       '<span class="diet-pop-actions">' +
         (isStats
-          ? '<button type="button" class="diet-pop-btn" data-action="diet-open-day">⚖️ 날짜 기록</button>'
+          ? '<button type="button" class="diet-pop-btn" data-action="diet-open-day">' + DIET_SCALE_ICON + '날짜 기록</button>'
           : '<button type="button" class="diet-pop-btn" data-action="diet-open-stats">' + DIET_CHART_ICON + '그래프</button>') +
         '<button type="button" class="cal-pop-close" data-action="cal-close-pop" aria-label="팝업 닫기">✕</button>' +
       '</span>' +
