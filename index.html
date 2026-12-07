@@ -1152,6 +1152,92 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .cal-item-actions .btn{padding:6px 10px;font-size:calc(13px * var(--fs))}
 }
 
+/* ============ 달력 · 다이어트 🩷 ============ */
+.cal-dot.is-wt{background:var(--pink)}
+.cal-day.is-wt{border-color:#F0DCE3;background:#FFFCFD}
+.cal-day.is-wt:hover{background:#FEF6F8}
+.cal-wt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;margin-top:2px;line-height:1.1}
+.cal-wt-val{font-size:min(calc(16px * var(--fs)),21px);font-weight:820;color:var(--pink-deep);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-wt-shot{font-size:.76em;margin-left:1px;font-weight:400;vertical-align:1px}
+.cal-wt-diff{font-size:min(calc(11px * var(--fs)),13px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-wt-diff.is-down{color:var(--mint-strong)}
+.cal-wt-diff.is-up{color:#BC5F52}
+.cal-wt-diff.is-same{color:var(--muted-2)}
+.diet-panel{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-2)}
+.diet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.diet-stat{display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden;background:var(--surface-soft);border:1px solid var(--line-2);border-radius:15px;padding:10px 12px}
+.diet-stat-label{font-size:calc(12.5px * var(--fs));font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diet-stat-val{font-size:min(calc(21px * var(--fs)),26px);font-weight:820;letter-spacing:-.03em;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.diet-stat-val small{font-size:.58em;font-weight:750;margin-left:1px;color:var(--muted)}
+.diet-stat-val.is-down{color:var(--mint-strong)}
+.diet-stat-val.is-up{color:#BC5F52}
+.diet-stat-val.is-pink{color:var(--pink-deep)}
+.diet-stat-sub{font-size:calc(11.5px * var(--fs));color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diet-goal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--pink-mist);border:1px solid #EFD9E1;border-radius:14px;padding:9px 12px;font-size:calc(14px * var(--fs));font-weight:650;color:var(--pink-ink)}
+.diet-goal-row .input{flex:1 1 110px;min-width:90px;padding:8px 11px;font-size:calc(15px * var(--fs));border-radius:10px;background:#FFFDFC}
+.diet-goal-val{font-variant-numeric:tabular-nums;font-weight:820;color:var(--pink-deep);white-space:nowrap}
+.diet-goal-actions{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.diet-goal-actions .btn{padding:6px 11px;font-size:calc(13px * var(--fs));border-radius:10px}
+.diet-err{font-size:calc(13px * var(--fs));font-weight:650;color:var(--rose);flex-basis:100%}
+.diet-card{border:1px solid var(--line-2);border-radius:18px;padding:13px 14px;background:var(--surface-soft);display:flex;flex-direction:column;gap:9px}
+.diet-card-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.diet-card-head h3{font-size:calc(16px * var(--fs));font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.diet-card-day{font-size:calc(12.5px * var(--fs));font-weight:750;color:var(--pink-ink);background:var(--pink-mist);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.diet-diff{font-size:calc(12.5px * var(--fs));font-weight:650;color:var(--muted)}
+.diet-weight-row{display:flex;align-items:center;gap:8px}
+.diet-step{flex:0 0 auto;min-width:56px;height:48px;border-radius:12px;border:1px solid var(--line);background:#FFFDFC;color:var(--pink-ink);font-weight:800;font-size:calc(14.5px * var(--fs));cursor:pointer;transition:background .15s,border-color .15s;font-variant-numeric:tabular-nums}
+.diet-step:hover{background:var(--pink-mist);border-color:#E4CDD5}
+.diet-step:active{transform:translateY(1px)}
+.diet-weight-box{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;background:#FFFDFC;border:1px solid var(--line);border-radius:12px;padding:0 13px}
+.diet-weight-box:focus-within{border-color:rgba(200,109,138,.45);box-shadow:0 0 0 3px rgba(200,109,138,.11)}
+.diet-weight-input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;background:transparent;padding:10px 0;font:inherit;font-size:calc(21px * var(--fs));font-weight:820;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.02em}
+.diet-weight-input::-webkit-outer-spin-button,.diet-weight-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.diet-weight-input{-moz-appearance:textfield;appearance:textfield}
+.diet-weight-unit{font-size:calc(14px * var(--fs));font-weight:750;color:var(--muted);flex:0 0 auto}
+.diet-shot{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border:1px solid var(--line);background:#FFFDFC;color:var(--ink-2);border-radius:999px;padding:8px 14px;font-size:calc(14px * var(--fs));font-weight:700;cursor:pointer;line-height:1.3;transition:background .15s,border-color .15s,color .15s}
+.diet-shot:hover{border-color:#DFC9CF;background:var(--pink-mist)}
+.diet-shot.is-on{background:var(--pink-soft);border-color:#DFB7C5;color:var(--pink-deep);font-weight:780}
+.diet-memo{background:#FFFDFC;padding:10px 13px;font-size:calc(15px * var(--fs));border-radius:11px}
+.diet-actions{display:flex;gap:8px;flex-wrap:wrap}
+.diet-actions .btn{padding:9px 15px;font-size:calc(14.5px * var(--fs));border-radius:11px}
+.diet-actions .btn-primary{flex:1 1 auto}
+.diet-del-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rose-soft);border:1px solid var(--rose-line);border-radius:12px;padding:9px 12px;font-size:calc(13.5px * var(--fs));font-weight:650;color:#8E4759}
+.diet-del-confirm .diet-del-actions{display:flex;gap:6px;margin-left:auto}
+.diet-del-confirm .btn{padding:6px 11px;font-size:calc(13px * var(--fs));border-radius:9px}
+.diet-chart-card{border:1px solid var(--line-2);border-radius:18px;padding:13px 14px;background:var(--surface-soft);display:flex;flex-direction:column;gap:10px}
+.diet-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.diet-chart-head h3{font-size:calc(16px * var(--fs));font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.diet-ranges{display:flex;gap:3px;background:#F5EEF0;border-radius:999px;padding:3px}
+.diet-range{border:0;background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:calc(12.5px * var(--fs));font-weight:700;color:var(--muted);cursor:pointer;line-height:1.3;transition:background .15s,color .15s}
+.diet-range.is-on{background:#FFFDFC;color:var(--pink-deep);box-shadow:var(--shadow-sm)}
+.diet-chart{width:100%}
+.diet-chart svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
+.diet-chart text{font-family:var(--font);fill:#8A6F78;font-size:12px;font-weight:650}
+.diet-chart text.is-strong{fill:#584149;font-weight:800}
+.diet-chart text.is-goal{fill:#578A72;font-weight:800}
+.diet-chart text.is-pt{fill:#8C4560;font-weight:800}
+.diet-empty{font-size:calc(14px * var(--fs));color:var(--muted);line-height:1.7;background:#FCF7F5;border:1px dashed #EBD9DF;border-radius:14px;padding:16px 15px;text-align:center;word-break:keep-all}
+.diet-tip{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#FFFDFC;border:1px solid var(--line-2);border-radius:13px;padding:10px 13px;font-size:calc(13.5px * var(--fs));line-height:1.5;color:var(--ink-2)}
+.diet-tip strong{font-weight:780;color:var(--ink)}
+.diet-tip-date{display:flex;flex-direction:column;gap:1px;min-width:0}
+.diet-tip-memo{font-size:calc(12.5px * var(--fs));color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.diet-tip-right{text-align:right;flex:0 0 auto;display:flex;flex-direction:column;gap:1px}
+.diet-tip-wt{font-size:calc(17px * var(--fs));font-weight:820;color:var(--pink-deep);font-variant-numeric:tabular-nums;line-height:1.25}
+.diet-tip-diff{font-size:calc(12px * var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:720px){
+  .cal-wt-val{font-size:min(calc(14px * var(--fs)),16px)}
+  .cal-wt-diff{font-size:min(calc(9.5px * var(--fs)),11px)}
+  .cal-day.is-wt{gap:2px;padding-top:5px}
+  .diet-stats{gap:6px}
+  .diet-stat{padding:9px 10px;border-radius:13px}
+  .diet-stat-val{font-size:min(calc(18.5px * var(--fs)),22px)}
+  .diet-stat-label{font-size:calc(11.5px * var(--fs))}
+  .diet-stat-sub{font-size:calc(10.5px * var(--fs))}
+  .diet-weight-row{gap:6px}
+  .diet-step{min-width:50px;height:46px;font-size:calc(13.5px * var(--fs))}
+  .diet-goal-actions{margin-left:0}
+}
+
 /* ============ toast ============ */
 .toast{
   position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);
@@ -1855,10 +1941,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     e = e || {};
     var date = '', m = String(e.date || '').match(/(\d{4})[-./년\s]*(\d{1,2})[-./월\s]*(\d{1,2})/);
     if(m) date = m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]));
+    var id = String(e.id || '').trim();
     var kind = String(e.kind || '').trim().toLowerCase();
-    if(['personal', 'team', 'event'].indexOf(kind) < 0) kind = 'personal';
-    return {
-      id: String(e.id || uid('ev')),
+    /* 다이어트 기록은 id 로도 알아본다 — 서버가 kind 를 personal 로 되돌려도 살아남게 */
+    if(/^wt-/.test(id)) kind = (id === 'wt-goal') ? 'weight_goal' : 'weight';
+    if(['personal', 'team', 'event', 'weight', 'weight_goal'].indexOf(kind) < 0) kind = 'personal';
+    var out = {
+      id: id || uid('ev'),
       date: date,
       time: String(e.time || '').trim(),
       title: String(e.title || '일정'),
@@ -1867,6 +1956,16 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       done: e.done === true || e.done === 'TRUE' || e.done === 'true',
       updatedAt: e.updatedAt ? String(e.updatedAt) : nowISO()
     };
+    if(kind === 'weight' || kind === 'weight_goal'){
+      var w = Number(e.weight);
+      if(!(isFinite(w) && w > 0)){
+        var mt = String(e.title || '').match(/(\d{1,3}(?:\.\d+)?)\s*kg/i) || String(e.memo || '').match(/(\d{1,3}(?:\.\d+)?)\s*kg/i);
+        w = mt ? Number(mt[1]) : 0;
+      }
+      out.weight = isFinite(w) ? Math.round(w * 10) / 10 : 0;
+      out.shot = e.shot === true || e.shot === 'true' || e.shot === 'TRUE' || /^\s*💉/.test(out.memo);
+    }
+    return out;
   }
 
   /* =========================================================
@@ -2367,6 +2466,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return { y:y, m:mo, d:d };
   }
   function allEvents(){ return Array.isArray(state.events) ? state.events : []; }
+  /* 다이어트(체중·목표) 기록은 일반 일정과 섞지 않아요 */
+  function isDietEvent(ev){
+    if(!ev) return false;
+    var id = String(ev.id || '');
+    return ev.kind === 'weight' || ev.kind === 'weight_goal' || /^wt-/.test(id);
+  }
   function isCalOpen(){
     var m = document.getElementById('calendarModal');
     return !!(m && !m.hidden);
@@ -2389,6 +2494,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       add(calDayOfApproval(a), 'approvals', a);
     });
     allEvents().forEach(function(ev){
+      if(isDietEvent(ev)) return;
       if(!ev.date) return;
       add(String(ev.date).slice(0, 10), 'events', ev);
     });
@@ -2448,6 +2554,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     calSelected = isoOf(y, m, Math.min(sel.d, calMonthDays(y, m)));
     calPopOpen = false;
     calError = '';
+    if(calFilter === 'diet'){ resetDietDrafts(); dietPoint = ''; }
     renderCalendar();
   }
   function calToday(){
@@ -2456,6 +2563,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     calSelected = isoOf(t.getFullYear(), t.getMonth() + 1, t.getDate());
     calPopOpen = false;
     calError = '';
+    if(calFilter === 'diet'){ resetDietDrafts(); dietPoint = calSelected; }
     renderCalendar();
   }
   function calSelect(day){
@@ -2464,8 +2572,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     calSelected = day;
     calCursor = { y:p.y, m:p.m };
     calPopMode = 'day';
-    calPopOpen = true;
+    calPopOpen = calFilter !== 'diet';
     calError = '';
+    if(calFilter === 'diet'){ resetDietDrafts(); dietPoint = day; }
     renderCalendar();
     return true;
   }
@@ -2473,7 +2582,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function renderCalendarIfOpen(){
     if(!isCalOpen()) return;
     var a = document.activeElement;
-    if(a && (a.id === 'calTitleInput' || a.id === 'calTimeInput' || a.id === 'calMemoInput')) return;  // 입력 중에는 다시 그리지 않아요
+    if(a && (a.id === 'calTitleInput' || a.id === 'calTimeInput' || a.id === 'calMemoInput' ||
+      a.id === 'dietWeightInput' || a.id === 'dietMemoInput' || a.id === 'dietGoalInput')) return;  // 입력 중에는 다시 그리지 않아요
     renderCalendar();
   }
 
@@ -2493,39 +2603,44 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var cells = [];
     var i;
     for(i = 0; i < startDow; i++) cells.push('<span class="cal-day is-blank" aria-hidden="true"></span>');
+    var isDiet = calFilter === 'diet';
+    var wmap = isDiet ? dietByDate() : {};
     for(i = 1; i <= days; i++){
       var key = isoOf(y, m, i);
       var dow = (startDow + i - 1) % 7;
       var data = map[key] || { approvals:[], events:[] };
-      var total = data.approvals.length + data.events.length;
+      var wt = isDiet ? (wmap[key] || null) : null;
+      var total = isDiet ? (wt ? 1 : 0) : data.approvals.length + data.events.length;
       var dots = '';
       var labels = '';
       var shown = 0;
       var labelShown = 0;
-      var filteredTotal = (calFilter !== 'due' ? data.events.length : 0) + (calFilter !== 'ev' ? data.approvals.length : 0);
-      var maxLabels = filteredTotal > 3 ? 2 : 3;
-      if(calFilter !== 'due'){
-        data.events.forEach(function(ev){
-          if(shown < 4){
-            dots += '<span class="cal-dot is-ev' + (ev.done ? ' is-done' : '') + '"></span>';
-            shown++;
-          }
-          if(labelShown < maxLabels){
-            labels += '<span class="cal-ev-chip is-ev' + (ev.done ? ' is-done' : '') + '" title="' + esc((ev.time ? ev.time + ' ' : '') + ev.title) + '">' +
-              (ev.time ? '<span class="cal-ev-chip-time">' + esc(ev.time) + '</span>' : '') + esc(ev.title) +
-            '</span>';
-            labelShown++;
-          }
-        });
-      }
-      if(calFilter !== 'ev'){
-        data.approvals.forEach(function(a){
-          if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
-          if(labelShown < maxLabels){
-            labels += '<span class="cal-ev-chip" title="' + esc(a.title) + '">' + esc(a.title) + '</span>';
-            labelShown++;
-          }
-        });
+      var filteredTotal = isDiet ? total : ((calFilter !== 'due' ? data.events.length : 0) + (calFilter !== 'ev' ? data.approvals.length : 0));
+      var maxLabels = isDiet ? 0 : (filteredTotal > 3 ? 2 : 3);
+      if(!isDiet){
+        if(calFilter !== 'due'){
+          data.events.forEach(function(ev){
+            if(shown < 4){
+              dots += '<span class="cal-dot is-ev' + (ev.done ? ' is-done' : '') + '"></span>';
+              shown++;
+            }
+            if(labelShown < maxLabels){
+              labels += '<span class="cal-ev-chip is-ev' + (ev.done ? ' is-done' : '') + '" title="' + esc((ev.time ? ev.time + ' ' : '') + ev.title) + '">' +
+                (ev.time ? '<span class="cal-ev-chip-time">' + esc(ev.time) + '</span>' : '') + esc(ev.title) +
+              '</span>';
+              labelShown++;
+            }
+          });
+        }
+        if(calFilter !== 'ev'){
+          data.approvals.forEach(function(a){
+            if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
+            if(labelShown < maxLabels){
+              labels += '<span class="cal-ev-chip" title="' + esc(a.title) + '">' + esc(a.title) + '</span>';
+              labelShown++;
+            }
+          });
+        }
       }
       var hol = KR_HOLIDAYS[key] || '';
       var cls = 'cal-day';
@@ -2533,14 +2648,19 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       else if(dow === 6) cls += ' is-sat';
       if(key === todayKey) cls += ' is-today';
       if(key === calSelected) cls += ' is-sel';
-      var label = m + '월 ' + i + '일 ' + CAL_DOW[dow] + '요일' + (hol ? ', ' + hol : '') + (total ? ', 일정 ' + total + '건' : '');
+      if(wt) cls += ' is-wt';
+      var label = m + '월 ' + i + '일 ' + CAL_DOW[dow] + '요일' + (hol ? ', ' + hol : '') +
+        (wt ? ', 체중 ' + dietFmt1(wt.w) + 'kg' + (wt.shot ? ', 주사일' : '') : (total ? ', 일정 ' + total + '건' : ''));
       cells.push('<button type="button" class="' + cls + '" data-action="cal-select" data-day="' + key + '"' +
         ' aria-label="' + esc(label) + '" aria-pressed="' + (key === calSelected ? 'true' : 'false') + '">' +
         '<span class="cal-day-top"><span class="cal-num">' + i + '</span>' + (hol ? '<span class="cal-day-hol">' + esc(hol) + '</span>' : '') + '</span>' +
-        (dots ? '<span class="cal-dots">' + dots + '</span>' : '') +
-        (labels ? '<span class="cal-labels">' + labels + '</span>' : '') +
-        (total > 4 ? '<span class="cal-more cal-more-dot">+' + (total - 4) + '</span>' : '') +
-        (filteredTotal > 3 ? '<span class="cal-more-txt">+' + (filteredTotal - 2) + '건</span>' : '') +
+        (isDiet
+          ? (wt ? '<span class="cal-wt"><span class="cal-wt-val">' + dietFmt1(wt.w) + (wt.shot ? '<span class="cal-wt-shot" aria-hidden="true">💉</span>' : '') + '</span>' +
+              (wt.diff === null ? '' : '<span class="cal-wt-diff ' + dietDiffCls(wt.diff) + '">' + esc(dietDiffText(wt.diff)) + '</span>') + '</span>' : '')
+          : (dots ? '<span class="cal-dots">' + dots + '</span>' : '') +
+            (labels ? '<span class="cal-labels">' + labels + '</span>' : '') +
+            (total > 4 ? '<span class="cal-more cal-more-dot">+' + (total - 4) + '</span>' : '') +
+            (filteredTotal > 3 ? '<span class="cal-more-txt">+' + (filteredTotal - 2) + '건</span>' : '')) +
       '</button>');
     }
     while(cells.length % 7 !== 0) cells.push('<span class="cal-day is-blank" aria-hidden="true"></span>');
@@ -2555,10 +2675,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" class="cal-filter' + (calFilter === 'all' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="all">전체</button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'due' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="due"><span class="cal-dot"></span><span>업무</span></button>' +
-        (isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">' + (calFilter === 'ev' ? '📋 내 일정 목록' : '📋 업무 목록') + '</button>' : '') +
+        '<button type="button" class="cal-filter is-diet' + (isDiet ? ' is-on' : '') + '" data-action="cal-filter" data-filter="diet" aria-pressed="' + (isDiet ? 'true' : 'false') + '">🩷 다이어트</button>' +
+        (!isDiet && isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">' + (calFilter === 'ev' ? '📋 내 일정 목록' : '📋 업무 목록') + '</button>' : '') +
       '</div>' +
-      (!isPcCal ? '<div class="cal-detail-inline">' + calDetailHtml(map, calSelected, false) + '</div>' : '') +
-      (isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card" role="dialog" aria-modal="true">' + calDetailHtml(map, calSelected, true) + '</div></div>' : '');
+      (isDiet ? '<div class="diet-panel">' + dietPanelHtml() + '</div>' : '') +
+      (!isDiet && !isPcCal ? '<div class="cal-detail-inline">' + calDetailHtml(map, calSelected, false) + '</div>' : '') +
+      (!isDiet && isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card" role="dialog" aria-modal="true">' + calDetailHtml(map, calSelected, true) + '</div></div>' : '');
   }
 
   function calMonthCollect(map, slot){
@@ -2830,6 +2952,445 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function calJumpApproval(){
     closeCalendar();
     jumpToStat('pending');
+    return true;
+  }
+
+  /* =========================================================
+     7-c. 달력 · 다이어트 (체중 기록 · 변화 그래프)
+     데이터는 events 컬렉션에 kind 'weight' / 'weight_goal' 로 저장해요.
+     서버(worker 1.7.0)가 weight·shot 칸과 kind 를 일반 일정으로 되돌리기 때문에
+     id('wt-…')·title('62.3kg')·memo('💉 …')로도 복원할 수 있게 함께 적어 둡니다.
+     ========================================================= */
+  var dietWeightDraft = null;   // 입력 중인 체중 (null = 저장된 값 그대로)
+  var dietMemoDraft = null;
+  var dietShotDraft = null;     // null = 저장된 값 그대로
+  var dietGoalEdit = false;
+  var dietGoalDraft = null;
+  var dietGoalError = '';
+  var dietGoalClearConfirm = false;
+  var dietDelConfirm = false;
+  var dietError = '';
+  var dietChartRange = '14';    // '14' | 'month' | 'all'
+  var dietPoint = '';           // 그래프에서 고른 날짜
+
+  function dietFmt1(n){
+    var v = Number(n);
+    return isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : '-';
+  }
+  function dietDiffText(d){
+    var v = Math.round(Number(d) * 10) / 10;
+    if(!isFinite(v) || Math.abs(v) < 0.05) return '0.0';
+    return (v > 0 ? '+' : '') + v.toFixed(1);
+  }
+  function dietDiffCls(d){
+    var v = Math.round(Number(d) * 10) / 10;
+    if(!isFinite(v) || Math.abs(v) < 0.05) return 'is-same';
+    return v < 0 ? 'is-down' : 'is-up';
+  }
+  function dietGoalEvent(){
+    var list = allEvents();
+    for(var i = 0; i < list.length; i++){
+      var ev = list[i];
+      if(ev && (ev.kind === 'weight_goal' || String(ev.id) === 'wt-goal')) return ev;
+    }
+    return null;
+  }
+  function dietGoal(){
+    var ev = dietGoalEvent();
+    if(!ev) return null;
+    var w = Number(ev.weight);
+    if(!(isFinite(w) && w > 0)){
+      var m = String(ev.memo || '').match(/(\d{1,3}(?:\.\d+)?)\s*kg/i) || String(ev.title || '').match(/(\d{1,3}(?:\.\d+)?)\s*kg/i);
+      w = m ? Number(m[1]) : 0;
+    }
+    return (isFinite(w) && w > 0) ? Math.round(w * 10) / 10 : null;
+  }
+  function dietWeightList(){
+    var out = [];
+    allEvents().forEach(function(ev){
+      if(!isDietEvent(ev)) return;
+      if(ev.kind === 'weight_goal' || String(ev.id) === 'wt-goal') return;
+      var date = parseISODay(ev.date) ? String(ev.date).slice(0, 10) : '';
+      if(!date) return;
+      var w = Number(ev.weight);
+      if(!(isFinite(w) && w > 0)){
+        var m = String(ev.title || '').match(/(\d{1,3}(?:\.\d+)?)\s*kg/i);
+        w = m ? Number(m[1]) : 0;
+      }
+      w = Math.round(w * 10) / 10;
+      if(!(isFinite(w) && w > 0)) return;
+      var memoRaw = String(ev.memo || '');
+      out.push({
+        id: String(ev.id),
+        date: date,
+        w: w,
+        shot: ev.shot === true || /^\s*💉/.test(memoRaw),
+        memo: memoRaw.replace(/^\s*💉\s*/, '')
+      });
+    });
+    out.sort(function(a, b){ return a.date.localeCompare(b.date); });
+    return out;
+  }
+  function dietByDate(){
+    var list = dietWeightList(), map = {}, prev = null;
+    list.forEach(function(r){
+      map[r.date] = { w:r.w, diff: prev === null ? null : r.w - prev, shot:r.shot, memo:r.memo, id:r.id };
+      prev = r.w;
+    });
+    return map;
+  }
+  function dietRecordOn(day){
+    if(!day) return null;
+    return dietByDate()[String(day)] || null;
+  }
+  function dietLatest(){
+    var list = dietWeightList();
+    return list.length ? list[list.length - 1] : null;
+  }
+  function resetDietDrafts(){
+    dietWeightDraft = null;
+    dietMemoDraft = null;
+    dietShotDraft = null;
+    dietDelConfirm = false;
+    dietError = '';
+    dietGoalEdit = false;
+    dietGoalDraft = null;
+    dietGoalError = '';
+    dietGoalClearConfirm = false;
+  }
+  function dietDateLabel(day){
+    var p = parseISODay(day);
+    if(!p) return '';
+    var dow = CAL_DOW[new Date(p.y, p.m - 1, p.d).getDay()];
+    return p.m + '월 ' + p.d + '일 (' + dow + ')' + (day === isoDay(0) ? ' · 오늘' : '');
+  }
+  function dietDateShort(day){
+    var p = parseISODay(day);
+    return p ? (p.m + '/' + p.d) : '';
+  }
+  function dietNum(v){
+    var s = String(v === null || v === undefined ? '' : v).replace(/,/g, '.').replace(/[^\d.\-]/g, '');
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function dietPanelHtml(){
+    var list = dietWeightList();
+    var goal = dietGoal();
+    var latest = list.length ? list[list.length - 1] : null;
+    var first = list.length ? list[0] : null;
+    var rec = dietRecordOn(calSelected);
+    var h = '';
+
+    /* (a) 요약 3칸 */
+    var curVal = latest ? dietFmt1(latest.w) + '<small>kg</small>' : '-';
+    var curSub = latest ? (latest.date === isoDay(0) ? '오늘 기록' : dietDateShort(latest.date) + ' 기준') : '아직 기록 없어요';
+    var chgVal = '-', chgCls = '', chgSub = '첫 기록 기준';
+    if(latest && first){
+      var diff = latest.w - first.w;
+      chgVal = dietDiffText(diff) + '<small>kg</small>';
+      chgCls = dietDiffCls(diff);
+      chgSub = dietDateShort(first.date) + ' ' + dietFmt1(first.w) + 'kg부터';
+    }
+    var remVal = '-', remCls = '', remSub = '목표 미설정';
+    if(goal !== null){
+      remSub = '목표 ' + dietFmt1(goal) + 'kg';
+      if(latest){
+        var rem = Math.round((latest.w - goal) * 10) / 10;
+        if(rem <= 0){ remVal = '달성!'; remCls = 'is-down'; remSub = '목표 ' + dietFmt1(goal) + 'kg 달성 🎉'; }
+        else { remVal = '-' + dietFmt1(rem) + '<small>kg</small>'; remCls = 'is-pink'; }
+      }
+    }
+    h += '<div class="diet-stats">' +
+      '<div class="diet-stat"><span class="diet-stat-label">최근 체중</span><span class="diet-stat-val is-pink">' + curVal + '</span><span class="diet-stat-sub">' + esc(curSub) + '</span></div>' +
+      '<div class="diet-stat"><span class="diet-stat-label">시작 대비</span><span class="diet-stat-val ' + chgCls + '">' + chgVal + '</span><span class="diet-stat-sub">' + esc(chgSub) + '</span></div>' +
+      '<div class="diet-stat"><span class="diet-stat-label">목표까지</span><span class="diet-stat-val ' + remCls + '">' + remVal + '</span><span class="diet-stat-sub">' + esc(remSub) + '</span></div>' +
+    '</div>';
+
+    /* 목표 체중 설정 · 수정 (인라인) */
+    h += '<div class="diet-goal-row"><span>🎯 목표 체중</span>';
+    if(dietGoalEdit){
+      h += '<input id="dietGoalInput" class="input" type="number" step="0.1" min="20" max="250" inputmode="decimal" autocomplete="off" data-draft="diet-goal" value="' +
+        esc(dietGoalDraft === null ? (goal !== null ? dietFmt1(goal) : '') : dietGoalDraft) + '" aria-label="목표 체중 (kg)">' +
+        '<span class="diet-goal-val">kg</span>' +
+        '<span class="diet-goal-actions"><button type="button" class="btn" data-action="diet-goal-cancel">취소</button>' +
+        '<button type="button" class="btn btn-primary" data-action="diet-goal-save">저장</button></span>';
+    }else if(dietGoalClearConfirm){
+      h += '<span>목표를 지울까요?</span><span class="diet-goal-actions">' +
+        '<button type="button" class="btn" data-action="diet-goal-clear-cancel">취소</button>' +
+        '<button type="button" class="btn" data-action="diet-goal-clear-ok">지우기</button></span>';
+    }else{
+      h += '<span class="diet-goal-val">' + (goal !== null ? dietFmt1(goal) + ' kg' : '아직 없음') + '</span>' +
+        '<span class="diet-goal-actions">' +
+        '<button type="button" class="btn" data-action="diet-goal-edit">' + (goal !== null ? '수정' : '설정') + '</button>' +
+        (goal !== null ? '<button type="button" class="btn" data-action="diet-goal-clear">지우기</button>' : '') +
+        '</span>';
+    }
+    h += (dietGoalError ? '<span class="diet-err">' + esc(dietGoalError) + '</span>' : '') + '</div>';
+
+    /* (b) 선택한 날짜 기록 카드 */
+    var recIdx = -1;
+    for(var ri = 0; ri < list.length; ri++){ if(list[ri].date === calSelected) recIdx = ri; }
+    var weightVal = dietWeightDraft !== null ? dietWeightDraft : (rec ? dietFmt1(rec.w) : '');
+    var memoVal = dietMemoDraft !== null ? dietMemoDraft : (rec ? rec.memo : '');
+    var shotOn = dietShotDraft !== null ? dietShotDraft : !!(rec && rec.shot);
+    var diffText = rec
+      ? (recIdx > 0 ? '이전 기록 대비 ' + dietDiffText(rec.w - list[recIdx - 1].w) + 'kg' : '첫 기록이에요')
+      : (latest ? '최근 ' + dietFmt1(latest.w) + 'kg' : '체중을 입력해 주세요');
+    h += '<div class="diet-card">' +
+      '<div class="diet-card-head"><h3>⚖️ 체중 기록</h3><span class="diet-card-day">' + esc(dietDateShort(calSelected)) + (calSelected === isoDay(0) ? ' 오늘' : '') + '</span>' +
+        '<span class="diet-diff">' + esc(diffText) + '</span></div>' +
+      '<div class="diet-weight-row">' +
+        '<button type="button" class="diet-step" data-action="diet-step" data-step="-0.1" aria-label="0.1킬로그램 줄이기">-0.1</button>' +
+        '<label class="diet-weight-box"><input id="dietWeightInput" class="diet-weight-input" type="number" step="0.1" min="20" max="250" inputmode="decimal" autocomplete="off" data-draft="diet-weight" placeholder="' +
+          esc(latest ? dietFmt1(latest.w) : '00.0') + '" value="' + esc(weightVal) + '" aria-label="체중 (kg)"><span class="diet-weight-unit">kg</span></label>' +
+        '<button type="button" class="diet-step" data-action="diet-step" data-step="0.1" aria-label="0.1킬로그램 늘리기">+0.1</button>' +
+      '</div>' +
+      '<button type="button" class="diet-shot' + (shotOn ? ' is-on' : '') + '" data-action="diet-shot" aria-pressed="' + (shotOn ? 'true' : 'false') + '">💉 마운자로 주사일</button>' +
+      '<input id="dietMemoInput" class="input diet-memo" type="text" maxlength="60" autocomplete="off" data-draft="diet-memo" placeholder="메모 (예: 2.5mg 1주차, 공복 측정)" value="' + esc(memoVal) + '">' +
+      (dietError ? '<p class="diet-err">' + esc(dietError) + '</p>' : '') +
+      '<div class="diet-actions"><button type="button" class="btn btn-primary" data-action="diet-save">' + (rec ? '기록 수정' : '기록 저장') + '</button>' +
+        (rec ? '<button type="button" class="btn" data-action="diet-del-open">삭제</button>' : '') +
+      '</div>' +
+      (dietDelConfirm ? '<div class="diet-del-confirm"><span>' + esc(dietDateLabel(calSelected)) + ' 기록을 지울까요?</span><span class="diet-del-actions">' +
+        '<button type="button" class="btn" data-action="diet-del-cancel">취소</button><button type="button" class="btn" data-action="diet-del-confirm">지우기</button></span></div>' : '') +
+    '</div>';
+
+    /* (c) 체중 변화 그래프 */
+    h += dietChartHtml(list);
+    return h;
+  }
+
+  function dietChartHtml(list){
+    var pts = [];
+    if(dietChartRange === 'month'){
+      var pre = calCursor.y + '-' + pad2(calCursor.m) + '-';
+      pts = list.filter(function(r){ return r.date.indexOf(pre) === 0; });
+    }else if(dietChartRange === 'all'){
+      pts = list.slice();
+    }else{
+      pts = list.slice(-14);
+    }
+    var goal = dietGoal();
+    var h = '<div class="diet-chart-card"><div class="diet-chart-head"><h3>📈 체중 변화</h3>' +
+      '<div class="diet-ranges" role="group" aria-label="그래프 기간">' +
+        '<button type="button" class="diet-range' + (dietChartRange === '14' ? ' is-on' : '') + '" data-action="diet-range" data-range="14" aria-pressed="' + (dietChartRange === '14' ? 'true' : 'false') + '">14일</button>' +
+        '<button type="button" class="diet-range' + (dietChartRange === 'month' ? ' is-on' : '') + '" data-action="diet-range" data-range="month" aria-pressed="' + (dietChartRange === 'month' ? 'true' : 'false') + '">이번 달</button>' +
+        '<button type="button" class="diet-range' + (dietChartRange === 'all' ? ' is-on' : '') + '" data-action="diet-range" data-range="all" aria-pressed="' + (dietChartRange === 'all' ? 'true' : 'false') + '">전체</button>' +
+      '</div></div>';
+    if(!pts.length){
+      return h + '<p class="diet-empty">체중을 기록하면 여기에 변화 그래프가 그려져요 🩷</p></div>';
+    }
+
+    var W = 340, H = 200;
+    var P = { t:24, r:16, b:30, l:42 };
+    var pw = W - P.l - P.r, ph = H - P.t - P.b;
+    var ws = pts.map(function(r){ return r.w; });
+    var mn = Math.min.apply(null, ws), mx = Math.max.apply(null, ws);
+    if(goal !== null){ mn = Math.min(mn, goal); mx = Math.max(mx, goal); }
+    var padY = Math.max(0.8, (mx - mn) * 0.22);
+    mn = Math.floor((mn - padY) * 10) / 10;
+    mx = Math.ceil((mx + padY) * 10) / 10;
+    if(mx - mn < 1){ mn = Math.round((mn - 0.5) * 10) / 10; mx = Math.round((mx + 0.5) * 10) / 10; }
+    function xOf(i){ return pts.length === 1 ? P.l + pw / 2 : P.l + (i / (pts.length - 1)) * pw; }
+    function yOf(w){ return P.t + ((mx - w) / (mx - mn)) * ph; }
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="체중 변화 그래프">' +
+      '<defs><linearGradient id="dietAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#C86D8A" stop-opacity="0.22"/><stop offset="100%" stop-color="#C86D8A" stop-opacity="0.01"/></linearGradient></defs>';
+    for(var gi = 0; gi <= 3; gi++){
+      var ratio = gi / 3, val = mx - ratio * (mx - mn), gy = P.t + ratio * ph;
+      svg += '<line x1="' + P.l + '" y1="' + gy.toFixed(1) + '" x2="' + (W - P.r) + '" y2="' + gy.toFixed(1) + '" stroke="#F0E2E7" stroke-width="1"/>' +
+        '<text x="' + (P.l - 7) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + val.toFixed(1) + '</text>';
+    }
+    if(goal !== null){
+      var gyy = yOf(goal);
+      svg += '<line x1="' + P.l + '" y1="' + gyy.toFixed(1) + '" x2="' + (W - P.r) + '" y2="' + gyy.toFixed(1) + '" stroke="#578A72" stroke-width="1.6" stroke-dasharray="5 4"/>' +
+        '<text class="is-goal" x="' + (W - P.r) + '" y="' + (gyy - 5).toFixed(1) + '" text-anchor="end">목표 ' + dietFmt1(goal) + '</text>';
+    }
+    var dLine = '', dArea = '';
+    pts.forEach(function(r, idx){
+      dLine += (idx === 0 ? 'M' : 'L') + ' ' + xOf(idx).toFixed(1) + ' ' + yOf(r.w).toFixed(1) + ' ';
+    });
+    if(pts.length > 1){
+      var x0 = xOf(0).toFixed(1), x1 = xOf(pts.length - 1).toFixed(1), yb = (P.t + ph).toFixed(1);
+      dArea = dLine + 'L ' + x1 + ' ' + yb + ' L ' + x0 + ' ' + yb + ' Z';
+      svg += '<path d="' + dArea + '" fill="url(#dietAreaGrad)"/>' +
+        '<path d="' + dLine + '" fill="none" stroke="#C86D8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    var step = Math.max(1, Math.ceil(pts.length / 5));
+    pts.forEach(function(r, idx){
+      var showLabel = pts.length === 1 ? idx === 0 : (idx === 0 || idx === pts.length - 1 || idx % step === 0);
+      if(showLabel){
+        svg += '<text x="' + xOf(idx).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(dietDateShort(r.date)) + '</text>';
+      }
+    });
+    var selDate = '';
+    for(var si = 0; si < pts.length; si++){ if(pts[si].date === dietPoint){ selDate = dietPoint; break; } }
+    if(!selDate) selDate = pts[pts.length - 1].date;
+    pts.forEach(function(r, idx){
+      var x = xOf(idx), y = yOf(r.w), on = r.date === selDate;
+      svg += '<g data-action="diet-point" data-day="' + r.date + '" style="cursor:pointer" role="button" tabindex="0" aria-label="' + esc(dietDateLabel(r.date) + ' ' + dietFmt1(r.w) + 'kg') + '">' +
+        '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="13" fill="transparent"/>' +
+        (r.shot ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 8.5 : 7.5) + '" fill="none" stroke="#C86D8A" stroke-width="1.4" opacity="0.5"/>' : '') +
+        '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 5 : 3.8) + '" fill="' + (on ? '#C86D8A' : '#FFFDFC') + '" stroke="#C86D8A" stroke-width="2"/>' +
+        ((pts.length <= 8 || on) ? '<text class="is-pt" x="' + x.toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" text-anchor="middle">' + dietFmt1(r.w) + '</text>' : '') +
+      '</g>';
+    });
+    svg += '</svg>';
+
+    var fullIdx = -1;
+    for(var fi = 0; fi < list.length; fi++){ if(list[fi].date === selDate){ fullIdx = fi; break; } }
+    var selR = fullIdx >= 0 ? list[fullIdx] : null;
+    var tip = '';
+    if(selR){
+      var dTxt = fullIdx > 0 ? '이전 기록 대비 ' + dietDiffText(selR.w - list[fullIdx - 1].w) + 'kg' : '첫 기록';
+      tip = '<div class="diet-tip"><div class="diet-tip-date"><strong>' + esc(dietDateLabel(selR.date)) + (selR.shot ? ' 💉' : '') + '</strong>' +
+        (selR.memo ? '<span class="diet-tip-memo">' + esc(selR.memo) + '</span>' : '') + '</div>' +
+        '<div class="diet-tip-right"><span class="diet-tip-wt">' + dietFmt1(selR.w) + 'kg</span><span class="diet-tip-diff">' + esc(dTxt) + '</span></div></div>';
+    }
+    return h + '<div class="diet-chart">' + svg + '</div>' + tip + '</div>';
+  }
+
+  function dietStep(delta){
+    var el = document.getElementById('dietWeightInput');
+    var cur = el ? String(el.value || '').trim() : '';
+    if(cur === '' && dietWeightDraft !== null) cur = String(dietWeightDraft).trim();
+    var rec = dietRecordOn(calSelected);
+    var latest = dietLatest();
+    if(cur === '') cur = rec ? dietFmt1(rec.w) : (latest ? dietFmt1(latest.w) : '');
+    var w = dietNum(cur);
+    if(!isFinite(w)){
+      if(el){ try{ el.focus(); }catch(e){} }
+      return false;
+    }
+    w = Math.round((w + Number(delta || 0)) * 10) / 10;
+    if(w < 20) w = 20;
+    if(w > 250) w = 250;
+    var v = w.toFixed(1);
+    dietWeightDraft = v;
+    if(el){
+      el.value = v;
+      try{ el.focus(); }catch(e){}
+    }
+    return true;
+  }
+  function dietToggleShot(){
+    var rec = dietRecordOn(calSelected);
+    var cur = dietShotDraft !== null ? dietShotDraft : !!(rec && rec.shot);
+    dietShotDraft = !cur;
+    renderCalendar();
+    return true;
+  }
+  function dietSave(){
+    var day = parseISODay(calSelected) ? calSelected : isoDay(0);
+    var wEl = document.getElementById('dietWeightInput');
+    var mEl = document.getElementById('dietMemoInput');
+    var raw = wEl ? wEl.value : (dietWeightDraft !== null ? dietWeightDraft : '');
+    var w = dietNum(raw);
+    if(!isFinite(w) || w < 20 || w > 250){
+      dietError = '체중을 20~250 사이 숫자로 적어 주세요.';
+      renderCalendar();
+      focusField('dietWeightInput');
+      return false;
+    }
+    w = Math.round(w * 10) / 10;
+    var rec = dietRecordOn(day);
+    var memo = mEl ? String(mEl.value || '') : (dietMemoDraft !== null ? dietMemoDraft : (rec ? rec.memo : ''));
+    memo = memo.trim();
+    var shot = dietShotDraft !== null ? dietShotDraft : !!(rec && rec.shot);
+    var id = 'wt-' + day;
+    var item = {
+      id: id,
+      kind: 'weight',
+      date: day,
+      weight: w,
+      shot: !!shot,
+      memo: (shot ? '💉 ' : '') + memo,
+      title: w.toFixed(1) + 'kg',
+      time: '',
+      done: false,
+      updatedAt: nowISO()
+    };
+    var list = allEvents().slice();
+    var found = -1;
+    for(var i = 0; i < list.length; i++){ if(String(list[i].id) === id){ found = i; break; } }
+    if(found >= 0) list[found] = item; else list.push(item);
+    state.events = list;
+    touch();
+    saveItem('events', item);
+    resetDietDrafts();
+    dietPoint = day;
+    renderAll();
+    toast(rec ? '체중을 수정했어요' : '체중을 기록했어요');
+    return true;
+  }
+  function dietDeleteRecord(){
+    if(!parseISODay(calSelected)) return false;
+    var id = 'wt-' + calSelected;
+    var before = allEvents().length;
+    state.events = allEvents().filter(function(ev){ return String(ev.id) !== id; });
+    if(state.events.length !== before){
+      touch();
+      removeItem('events', id);
+    }
+    resetDietDrafts();
+    renderAll();
+    toast('체중 기록을 지웠어요');
+    return true;
+  }
+  function dietGoalSave(){
+    var el = document.getElementById('dietGoalInput');
+    var raw = el ? el.value : (dietGoalDraft !== null ? dietGoalDraft : '');
+    var w = dietNum(raw);
+    if(!isFinite(w) || w < 20 || w > 250){
+      dietGoalError = '목표 체중을 20~250 사이 숫자로 적어 주세요.';
+      renderCalendar();
+      focusField('dietGoalInput');
+      return false;
+    }
+    w = Math.round(w * 10) / 10;
+    var item = {
+      id: 'wt-goal',
+      kind: 'weight_goal',
+      date: '',
+      weight: w,
+      shot: false,
+      memo: '목표 ' + w.toFixed(1) + 'kg',
+      title: '목표 체중',
+      time: '',
+      done: false,
+      updatedAt: nowISO()
+    };
+    var list = allEvents().slice();
+    var found = -1;
+    for(var i = 0; i < list.length; i++){ if(String(list[i].id) === 'wt-goal'){ found = i; break; } }
+    if(found >= 0) list[found] = item; else list.push(item);
+    state.events = list;
+    touch();
+    saveItem('events', item);
+    resetDietDrafts();
+    renderAll();
+    toast('목표 체중을 ' + w.toFixed(1) + 'kg으로 저장했어요');
+    return true;
+  }
+  function dietGoalDelete(){
+    state.events = allEvents().filter(function(ev){ return String(ev.id) !== 'wt-goal'; });
+    touch();
+    removeItem('events', 'wt-goal');
+    resetDietDrafts();
+    renderAll();
+    toast('목표 체중을 지웠어요');
+    return true;
+  }
+  function dietPickPoint(day){
+    var p = parseISODay(day);
+    if(!p) return false;
+    calSelected = day;
+    calCursor = { y:p.y, m:p.m };
+    dietPoint = day;
+    resetDietDrafts();
+    renderCalendar();
     return true;
   }
 
@@ -4465,7 +5026,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'cal-close-pop': calClosePop(); break;
       case 'cal-pop-backdrop': if(!e || e.target === el) calClosePop(); break;
       case 'cal-open-gather': calPopMode = 'gather'; calPopOpen = true; renderCalendar(); break;
-      case 'cal-filter': calFilter = el.getAttribute('data-filter') || 'all'; calPopOpen = false; renderCalendar(); break;
+      case 'cal-filter':
+        calFilter = el.getAttribute('data-filter') || 'all';
+        calPopOpen = false;
+        if(calFilter === 'diet'){ resetDietDrafts(); dietPoint = calSelected; }
+        renderCalendar();
+        break;
       case 'cal-add-event': addCalEvent(); break;
       case 'cal-event-done': toggleCalEvent(id); break;
       case 'cal-event-edit': startCalEventEdit(id); break;
@@ -4473,6 +5039,20 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'cal-edit-save': saveCalEventEdit(); break;
       case 'cal-event-delete': deleteCalEvent(id); break;
       case 'cal-jump-approval': calJumpApproval(); break;
+      case 'diet-step': dietStep(el.getAttribute('data-step')); break;
+      case 'diet-shot': dietToggleShot(); break;
+      case 'diet-save': dietSave(); break;
+      case 'diet-del-open': dietDelConfirm = true; renderCalendar(); break;
+      case 'diet-del-cancel': dietDelConfirm = false; renderCalendar(); break;
+      case 'diet-del-confirm': dietDeleteRecord(); break;
+      case 'diet-goal-edit': dietGoalEdit = true; dietGoalDraft = null; dietGoalError = ''; dietGoalClearConfirm = false; renderCalendar(); focusField('dietGoalInput'); break;
+      case 'diet-goal-cancel': dietGoalEdit = false; dietGoalDraft = null; dietGoalError = ''; renderCalendar(); break;
+      case 'diet-goal-save': dietGoalSave(); break;
+      case 'diet-goal-clear': dietGoalClearConfirm = true; renderCalendar(); break;
+      case 'diet-goal-clear-cancel': dietGoalClearConfirm = false; renderCalendar(); break;
+      case 'diet-goal-clear-ok': dietGoalDelete(); break;
+      case 'diet-range': dietChartRange = el.getAttribute('data-range') || '14'; dietPoint = ''; renderCalendar(); break;
+      case 'diet-point': dietPickPoint(el.getAttribute('data-day')); break;
       case 'font-cycle': cycleFontScale(); break;
       case 'open-settings': openSettings(); break;
       case 'close-settings': closeSettings(); break;
@@ -4531,6 +5111,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         calForm.time = value;
       }else if(kind === 'cal-memo'){
         calForm.memo = value;
+      }else if(kind === 'diet-weight'){
+        dietWeightDraft = value;
+        if(dietError) dietError = '';
+      }else if(kind === 'diet-memo'){
+        dietMemoDraft = value;
+      }else if(kind === 'diet-goal'){
+        dietGoalDraft = value;
+        if(dietGoalError) dietGoalError = '';
       }else if(kind === 'cal-edit-title'){
         if(calEdit){ calEdit.title = value; if(calEditError) calEditError = ''; }
       }else if(kind === 'cal-edit-time'){
