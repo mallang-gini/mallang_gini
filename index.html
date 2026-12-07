@@ -1169,6 +1169,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-wt-diff.is-same{color:var(--muted-2)}
 .diet-panel{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-2)}
 @media (min-width:721px){.diet-panel{display:none}}
+.diet-ic{width:15px;height:15px;vertical-align:-2.5px;color:var(--pink-deep);flex:0 0 auto;margin-right:3px}
 .diet-pop-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .diet-pop-head h3{font-size:calc(17px * var(--fs));font-weight:760;letter-spacing:-.02em;color:var(--ink);line-height:1.35}
 .diet-pop-sub{font-size:calc(12.5px * var(--fs));font-weight:750;color:var(--pink-ink);background:var(--pink-mist);border-radius:999px;padding:2px 9px;white-space:nowrap}
@@ -2700,7 +2701,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'due' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="due"><span class="cal-dot"></span><span>업무</span></button>' +
         '<button type="button" class="cal-filter is-diet' + (isDiet ? ' is-on' : '') + '" data-action="cal-filter" data-filter="diet" aria-pressed="' + (isDiet ? 'true' : 'false') + '">🩷 다이어트</button>' +
-        (isDiet && isPcCal ? '<button type="button" class="cal-filter" data-action="diet-open-stats">📈 그래프·요약</button>' : '') +
+        (isDiet && isPcCal ? '<button type="button" class="cal-filter" data-action="diet-open-stats">' + DIET_CHART_ICON + '그래프·요약</button>' : '') +
         (!isDiet && isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">' + (calFilter === 'ev' ? '📋 내 일정 목록' : '📋 업무 목록') + '</button>' : '') +
       '</div>' +
       (isDiet && !isPcCal ? '<div class="diet-panel">' + dietPanelHtml() + '</div>' : '') +
@@ -3198,16 +3199,18 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return dietStatsHtml() + dietRecordHtml() + dietChartHtml(dietWeightList());
   }
 
+  var DIET_CHART_ICON = '<svg class="diet-ic" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.2 14.2l4.1-4.3 3.2 2.6L16.6 5.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.4 5.8h3.2V9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   /* PC: 달력 자리에 뜨는 팝업 — 날짜 기록 / 그래프·요약 */
   function dietPopHtml(){
     var isStats = calPopMode === 'diet_stats';
     var h = '<div class="diet-pop-head">' +
-      '<h3>' + (isStats ? '📈 다이어트 그래프·요약' : '⚖️ 체중 기록') + '</h3>' +
+      '<h3>' + (isStats ? DIET_CHART_ICON + '다이어트 그래프·요약' : '⚖️ 체중 기록') + '</h3>' +
       (isStats ? '' : '<span class="diet-pop-sub">' + esc(dietDateLabel(calSelected)) + '</span>') +
       '<span class="diet-pop-actions">' +
         (isStats
           ? '<button type="button" class="diet-pop-btn" data-action="diet-open-day">⚖️ 날짜 기록</button>'
-          : '<button type="button" class="diet-pop-btn" data-action="diet-open-stats">📈 그래프</button>') +
+          : '<button type="button" class="diet-pop-btn" data-action="diet-open-stats">' + DIET_CHART_ICON + '그래프</button>') +
         '<button type="button" class="cal-pop-close" data-action="cal-close-pop" aria-label="팝업 닫기">✕</button>' +
       '</span>' +
     '</div>';
@@ -3225,7 +3228,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       pts = list.slice(-14);
     }
     var goal = dietGoal();
-    var h = '<div class="diet-chart-card"><div class="diet-chart-head"><h3>📈 체중 변화</h3>' +
+    var h = '<div class="diet-chart-card"><div class="diet-chart-head"><h3>' + DIET_CHART_ICON + '체중 변화</h3>' +
       '<div class="diet-ranges" role="group" aria-label="그래프 기간">' +
         '<button type="button" class="diet-range' + (dietChartRange === '14' ? ' is-on' : '') + '" data-action="diet-range" data-range="14" aria-pressed="' + (dietChartRange === '14' ? 'true' : 'false') + '">14일</button>' +
         '<button type="button" class="diet-range' + (dietChartRange === 'month' ? ' is-on' : '') + '" data-action="diet-range" data-range="month" aria-pressed="' + (dietChartRange === 'month' ? 'true' : 'false') + '">이번 달</button>' +
