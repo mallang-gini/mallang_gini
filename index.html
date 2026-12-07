@@ -1029,6 +1029,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     box-shadow:0 22px 54px rgba(61,37,45,.22);padding:18px 20px 20px;
   }
   .cal-pop-card.is-wide{width:min(560px,94vw)}
+  .cal-pop-card.is-square{width:min(370px,90vw);min-height:365px;display:flex;flex-direction:column;justify-content:space-between;padding:22px}
+  .cal-pop-card.is-square .diet-pop-body{flex:1;justify-content:center}
+  .cal-pop-card.is-square .diet-record-card{padding:18px 16px;gap:14px}
   .cal-pop-card .cal-detail{margin-top:0;padding-top:0;border-top:0}
   .cal-pop-close{
     margin-left:auto;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);
@@ -2703,7 +2706,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       (isDiet && !isPcCal ? '<div class="diet-panel">' + dietPanelHtml() + '</div>' : '') +
       (!isDiet && !isPcCal ? '<div class="cal-detail-inline">' + calDetailHtml(map, calSelected, false) + '</div>' : '') +
       (!isDiet && isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card" role="dialog" aria-modal="true">' + calDetailHtml(map, calSelected, true) + '</div></div>' : '') +
-      (isDiet && isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card' + (calPopMode === 'diet_stats' ? ' is-wide' : '') + '" role="dialog" aria-modal="true">' + dietPopHtml() + '</div></div>' : '');
+      (isDiet && isPcCal && calPopOpen ? '<div class="cal-pop-wrap" data-action="cal-pop-backdrop"><div class="cal-pop-card' + (calPopMode === 'diet_stats' ? ' is-wide' : ' is-square') + '" role="dialog" aria-modal="true">' + dietPopHtml() + '</div></div>' : '');
   }
 
   function calMonthCollect(map, slot){
