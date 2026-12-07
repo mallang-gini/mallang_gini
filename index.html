@@ -4416,7 +4416,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     }
   }
 
-  function handleAction(action, el){
+  function handleAction(action, el, e){
     var id = el.getAttribute('data-id');
     switch(action){
       case 'tab': setTab(el.getAttribute('data-tab')); break;
@@ -4463,7 +4463,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'cal-today': calToday(); break;
       case 'cal-select': calSelect(el.getAttribute('data-day')); break;
       case 'cal-close-pop': calClosePop(); break;
-      case 'cal-pop-backdrop': if(e.target === el) calClosePop(); break;
+      case 'cal-pop-backdrop': if(!e || e.target === el) calClosePop(); break;
       case 'cal-open-gather': calPopMode = 'gather'; calPopOpen = true; renderCalendar(); break;
       case 'cal-filter': calFilter = el.getAttribute('data-filter') || 'all'; calPopOpen = false; renderCalendar(); break;
       case 'cal-add-event': addCalEvent(); break;
@@ -4502,7 +4502,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       if(!el) return;
       var action = el.getAttribute('data-action');
       if(!action) return;
-      handleAction(action, el);
+      handleAction(action, el, e);
     });
 
     document.addEventListener('input', function(e){
