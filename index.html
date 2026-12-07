@@ -2397,6 +2397,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         return String(x.deadline || '').localeCompare(String(y.deadline || ''));
       });
       map[k].events.sort(function(x, y){
+        var dx = x.done ? 1 : 0, dy = y.done ? 1 : 0;
+        if(dx !== dy) return dx - dy;
         return String(x.time || '99:99').localeCompare(String(y.time || '99:99'));
       });
     });
@@ -2582,7 +2584,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var data = { events:[], approvals:[] };
     var evRows = [], apRows = [];
     if(isGather){
-      if(calFilter === 'ev') evRows = calMonthCollect(map, 'events');
+      if(calFilter === 'ev'){
+        evRows = calMonthCollect(map, 'events').sort(function(a, b){
+          var da = a.item.done ? 1 : 0, db = b.item.done ? 1 : 0;
+          if(da !== db) return da - db;
+          return a.day.localeCompare(b.day) || String(a.item.time || '99:99').localeCompare(String(b.item.time || '99:99'));
+        });
+      }
       if(calFilter === 'due') apRows = calMonthCollect(map, 'approvals');
     } else {
       data = map[day] || { approvals:[], events:[] };
