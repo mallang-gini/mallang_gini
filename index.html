@@ -1160,8 +1160,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-dot.is-wt{background:var(--pink)}
 .cal-day.is-wt{border-color:#F0DCE3;background:#FFFCFD}
 .cal-day.is-wt:hover{background:#FEF6F8}
-.cal-wt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;margin-top:0;line-height:1.1}
-.cal-wt-val{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:min(calc(16px * var(--fs)),21px);font-weight:820;color:var(--pink-deep);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-wt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;margin-top:0;line-height:1.1}
+.cal-wt-val{display:inline-flex;align-items:center;justify-content:center;font-size:min(calc(16px * var(--fs)),21px);font-weight:820;color:var(--pink-deep);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-wt-sub{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:15px}
 .cal-wt-shot,.cal-wt-period{display:inline-flex;align-items:center;justify-content:center;margin-left:0;font-weight:400}
 .cal-wt-diff{font-size:min(calc(11px * var(--fs)),13px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cal-wt-diff.is-down{color:var(--mint-strong)}
@@ -2691,16 +2692,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<span class="cal-day-top"><span class="cal-num">' + i + '</span>' + (hol ? '<span class="cal-day-hol">' + esc(hol) + '</span>' : '') + '</span>' +
         (isDiet
           ? (wt ? '<span class="cal-wt">' +
-              (wt.w
-                ? '<span class="cal-wt-val">' + dietFmt1(wt.w) +
+              (wt.w ? '<span class="cal-wt-val">' + dietFmt1(wt.w) + '</span>' : '') +
+              ((wt.shot || wt.period || wt.diff !== null)
+                ? '<span class="cal-wt-sub">' +
                     (wt.shot ? '<span class="cal-wt-shot" aria-hidden="true">' + DIET_SHOT_ICON + '</span>' : '') +
                     (wt.period ? '<span class="cal-wt-period" aria-hidden="true">' + DIET_PERIOD_ICON + '</span>' : '') +
-                  '</span>' +
-                  (wt.diff === null ? '' : '<span class="cal-wt-diff ' + dietDiffCls(wt.diff) + '">' + esc(dietDiffText(wt.diff)) + '</span>')
-                : '<span class="cal-wt-val">' +
-                    (wt.shot ? '<span class="cal-wt-shot" aria-hidden="true">' + DIET_SHOT_ICON + '</span>' : '') +
-                    (wt.period ? '<span class="cal-wt-period" aria-hidden="true">' + DIET_PERIOD_ICON + '</span>' : '') +
-                  '</span>') +
+                    (wt.diff === null ? '' : '<span class="cal-wt-diff ' + dietDiffCls(wt.diff) + '">' + esc(dietDiffText(wt.diff)) + '</span>') +
+                  '</span>'
+                : '') +
               '</span>' : '')
           : (dots ? '<span class="cal-dots">' + dots + '</span>' : '') +
             (labels ? '<span class="cal-labels">' + labels + '</span>' : '') +
