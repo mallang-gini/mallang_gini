@@ -3697,7 +3697,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         ['culture', '전시·공연 ' + culCnt]
       ];
       subFilterBar = '<div class="subbar" style="margin-top:-6px">' +
-        '<span class="chip-set" role="group" aria-label="결재 사항 세부 필터">' +
+        '<span class="chip-set" style="margin-left:0" role="group" aria-label="결재 사항 세부 필터">' +
           kindBtns.map(function(pair){
             return '<button type="button" class="chip' + (approvalKindFilter === pair[0] ? ' is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
           }).join('') +
