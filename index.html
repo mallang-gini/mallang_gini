@@ -495,9 +495,13 @@ a{color:inherit}
 /* 폰: 순서는 [대기 중·처리 완료 · 마감 임박순·최신순] → [전체·보고·요청 사항·결재 사항] → [검색란] → 결재 카드.
    검색란은 분류 칩 줄 바로 아래에서 아래 결재 카드와 같은 폭(100%)을 꽉 채운다.
    두 정렬 줄은 inline-grid 묶음이라 어떤 폰 폭에서도 한 줄에 나란히 남는다. */
+.a-kind-mobile{display:none}
 @media (max-width:720px){
-  .a-filters{display:inline-grid;grid-template-columns:auto auto;gap:8px 4px;align-items:center;justify-items:start;max-width:100%;min-width:0}
-  .subbar > .a-search{flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;gap:6px 10px;order:3;position:relative}
+  .a-kind-wrap{display:none}
+  .subbar .chip-set{order:1;flex:0 0 100%;width:100%;margin-left:0}
+  .a-kind-mobile{display:flex;order:2;flex:0 0 100%;width:100%}
+  .a-filters{display:inline-grid;grid-template-columns:auto auto;gap:8px 4px;align-items:center;justify-items:start;max-width:100%;min-width:0;order:3}
+  .subbar > .a-search{flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;gap:6px 10px;order:4;position:relative}
   .subbar > .a-search .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
   /* 폰에서도 'N건 찾았어요'는 PC와 똑같이 검색란 알약 안, × 지우기 왼쪽에 겹쳐 둔다.
      (알약 아래 왼쪽으로 따로 떨어지지 않게) 찾은 건수가 있을 때만 입력칸 오른쪽 여백을 넓혀
@@ -3693,6 +3697,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var v = approvalView();
 
     var subFilterChips = '';
+    var mobileSubFilter = '';
     if(categoryFilter === '결재 사항'){
       var catBase = byMember(state.approvals, memberFilter).filter(function(a){
         return (approvalFilter === 'pending' ? a.status === 'pending' : a.status !== 'pending') && a.category === '결재 사항';
@@ -3715,6 +3720,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           }).join('') +
         '</div>' +
       '</div>';
+      mobileSubFilter = '<div class="a-kind-mobile">' +
+        '<span class="seg" role="group" aria-label="결재 사항 세부 필터">' +
+          kindBtns.map(function(item){
+            return '<button type="button" class="' + (approvalKindFilter === item[0] ? 'is-on' : '') + '" data-action="approval-kind" data-kind="' + item[0] + '">' + esc(item[1]) + ' ' + item[2] + '</button>';
+          }).join('') +
+        '</span>' +
+      '</div>';
     }
 
     /* 검색란은 분류 칩 줄(chip-set) 뒤에 둔다 — 폰에서는 [정렬 줄] → [분류 칩] → [검색란] → 카드 순서가 된다.
@@ -3727,6 +3739,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           return '<button type="button" class="chip' + (categoryFilter === c ? ' is-on' : '') + '" data-action="category" data-category="' + esc(c) + '">' + esc(label) + '</button>';
         }).join('') +
       '</span>' +
+      mobileSubFilter +
       '<div class="a-filters">' +
       '<span class="seg" role="group" aria-label="결재 상태">' +
         '<button type="button" data-action="approval-filter" data-filter="pending" class="' + (approvalFilter === 'pending' ? 'is-on' : '') + '">대기 중 ' + v.pendingCount + '</button>' +
