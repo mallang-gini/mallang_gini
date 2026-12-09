@@ -418,11 +418,11 @@ a{color:inherit}
 
 /* ============ sub toolbar ============ */
 .subbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
-.seg{display:inline-flex;background:#F6EDF0;border:1px solid #EDDDE2;border-radius:999px;padding:3px;gap:2px}
+.seg{display:inline-flex;align-items:center;background:#F6EDF0;border:1px solid #EDDDE2;border-radius:999px;padding:2px;gap:2px}
 .seg button{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 12px;
-  font-size:calc(14.5px * var(--fs));font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap;
+  border:1px solid transparent;background:transparent;border-radius:999px;padding:7px 13px;
+  font-size:calc(15px * var(--fs));font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap;
   transition:background .16s,color .16s,box-shadow .16s,border-color .16s;
 }
 .seg button svg{width:15px;height:15px;flex:0 0 15px}
@@ -3699,7 +3699,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" data-action="approval-filter" data-filter="done" class="' + (approvalFilter === 'done' ? 'is-on' : '') + '">완료 ' + v.doneCount + '</button>' +
       '</span>' +
       '<span class="seg" role="group" aria-label="정렬">' +
-        '<button type="button" data-action="approval-sort" data-sort="due" class="' + (approvalSort === 'due' ? 'is-on' : '') + '">' + ICON.clock + '마감 임박순</button>' +
+        '<button type="button" data-action="approval-sort" data-sort="due" class="' + (approvalSort === 'due' ? 'is-on' : '') + '">마감 임박순</button>' +
         '<button type="button" data-action="approval-sort" data-sort="new" class="' + (approvalSort === 'new' ? 'is-on' : '') + '">최신순</button>' +
       '</span>' +
       '</div>' +
