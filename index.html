@@ -496,8 +496,7 @@ html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-widt
    (폰 규칙 @media (max-width:720px)은 그대로 두고 PC에만 적용) */
 @media (min-width:721px){
   .subbar{gap:8px}
-  .subbar .a-subfilter{order:0;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;margin-top:0}
-  .subbar .a-subfilter .chip{font-size:calc(15px * var(--fs));padding:7px 12px}
+  .subbar .a-subfilter{order:0;flex:0 0 auto;margin-top:0}
   .subbar .a-filters{display:flex;align-items:center;gap:8px;order:1;margin-left:0}
   .subbar .chip-set{order:2;margin-left:auto}
   .subbar .a-search{order:4;position:relative;flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;flex-wrap:nowrap}
@@ -3678,11 +3677,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         ['trial', '체험단 ' + triCnt],
         ['culture', '전시·공연 ' + culCnt]
       ];
-      subFilterChips = '<div class="a-subfilter" role="group" aria-label="결재 사항 세부 필터">' +
+      subFilterChips = '<span class="seg a-subfilter" role="group" aria-label="결재 사항 세부 필터">' +
         kindBtns.map(function(pair){
-          return '<button type="button" class="chip' + (approvalKindFilter === pair[0] ? ' is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
+          return '<button type="button" class="' + (approvalKindFilter === pair[0] ? 'is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
         }).join('') +
-      '</div>';
+      '</span>';
     }
 
     /* 검색란은 분류 칩 줄(chip-set) 뒤에 둔다 — 폰에서는 [정렬 줄] → [분류 칩] → [검색란] → 카드 순서가 된다.
