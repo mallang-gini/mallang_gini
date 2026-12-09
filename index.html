@@ -3696,7 +3696,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         ['trial', '체험단 ' + triCnt],
         ['culture', '전시·공연 ' + culCnt]
       ];
-      subFilterBar = '<div class="subbar" style="margin-top:-6px">' +
+      subFilterBar = '<div class="subbar" style="margin-bottom:6px">' +
         '<span class="chip-set" style="margin-left:0" role="group" aria-label="결재 사항 세부 필터">' +
           kindBtns.map(function(pair){
             return '<button type="button" class="chip' + (approvalKindFilter === pair[0] ? ' is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
@@ -3705,7 +3705,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '</div>';
     }
 
-    el.innerHTML = toolbar + subFilterBar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
+    el.innerHTML = subFilterBar + toolbar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
 
     /* PC에서는 검색란을 탭 바 오른쪽 빈자리로 옮긴다(요청 사항일 때만 생기므로 탭이 바뀌면 사라진다).
        폰은 분류 칩 줄 바로 아래에 그대로 둔다. */
