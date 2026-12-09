@@ -1742,6 +1742,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var approvalFilter = 'pending';     // pending | done
   var approvalSort = 'due';           // due(마감 임박순) | new(최신순)
   var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항
+  var approvalKindFilter = 'all';     // all | trial | culture (결재 사항 내부 필터)
+  function isCultureApproval(a){
+    if(!a) return false;
+    if(a.subCategory === 'culture') return true;
+    return /^\[(공연|전시|상영|행사|공연·전시)/.test(String(a.title || ''));
+  }
   var approvalQuery = '';             // 결재함 > 요청 사항 검색어 (Enter 로 적용된 값)
   var approvalDraft = '';             // 검색 입력칸에 타이핑 중인 값 (아직 검색에 적용되지 않음)
   var memberFilter = null;            // member key | null
@@ -3613,6 +3619,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(categoryFilter !== 'all'){
       show = show.filter(function(a){ return a.category === categoryFilter; });
     }
+    if(categoryFilter === '결재 사항' && approvalKindFilter !== 'all'){
+      show = show.filter(function(a){ return approvalKindFilter === 'culture' ? isCultureApproval(a) : !isCultureApproval(a); });
+    }
     if(q){
       show = show.filter(function(a){ return approvalMatches(a, q); });
     }
@@ -3675,7 +3684,28 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       approvalSearchBar(v) +
     '</div>';
 
-    el.innerHTML = toolbar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
+    var subFilterBar = '';
+    if(categoryFilter === '결재 사항'){
+      var catBase = byMember(state.approvals, memberFilter).filter(function(a){
+        return (approvalFilter === 'pending' ? a.status === 'pending' : a.status !== 'pending') && a.category === '결재 사항';
+      });
+      var culCnt = catBase.filter(isCultureApproval).length;
+      var triCnt = catBase.length - culCnt;
+      var kindBtns = [
+        ['all', '전체 ' + catBase.length],
+        ['trial', '체험단 ' + triCnt],
+        ['culture', '전시·공연 ' + culCnt]
+      ];
+      subFilterBar = '<div class="subbar" style="margin-top:-6px">' +
+        '<span class="chip-set" role="group" aria-label="결재 사항 세부 필터">' +
+          kindBtns.map(function(pair){
+            return '<button type="button" class="chip' + (approvalKindFilter === pair[0] ? ' is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
+          }).join('') +
+        '</span>' +
+      '</div>';
+    }
+
+    el.innerHTML = toolbar + subFilterBar + '<div id="approvalList">' + approvalListHtml(v) + '</div>';
 
     /* PC에서는 검색란을 탭 바 오른쪽 빈자리로 옮긴다(요청 사항일 때만 생기므로 탭이 바뀌면 사라진다).
        폰은 분류 칩 줄 바로 아래에 그대로 둔다. */
@@ -3796,11 +3826,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
     var body;
     if(isPending){
+      var isCul = isCultureApproval(a);
+      var chips = isCul ? ['거리 멈', '일정 안 맞음', '관심 없음'] : MEMO_CHIPS;
+      var showDirect = (a.category === '결재 사항' && !isCul);
       body = '<div class="memo">' +
           '<label class="memo-label" for="memo-' + esc(a.id) + '">메모 <span class="req">보류·반려할 때는 필수</span></label>' +
           (a.category !== '결재 사항' ? '' : '<div class="quick" role="group" aria-label="빠른 사유" style="margin-bottom:10px">' +
             '<span class="quick-label">빠른 사유</span>' +
-            MEMO_CHIPS.map(function(c){
+            chips.map(function(c){
               var used = String(memoValue || '').indexOf(c) >= 0;
               return '<button type="button" class="quick-chip' + (used ? ' is-used' : '') + '" data-action="memo-chip" data-id="' + esc(a.id) + '" data-text="' + esc(c) + '">' + esc(c) + '</button>';
             }).join('') +
@@ -3808,8 +3841,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           '<textarea id="memo-' + esc(a.id) + '" data-draft="memo" data-id="' + esc(a.id) + '" placeholder="결재 이유나 전달할 말을 적어 주세요.">' + esc(memoValue) + '</textarea>' +
           '<p class="field-error" id="err-memo-' + esc(a.id) + '"' + (errors[errId] ? '' : ' hidden') + '>' + esc(errors[errId] || '') + '</p>' +
         '</div>' +
-        '<div class="a-actions' + (a.category === '결재 사항' ? ' a-actions-4' : '') + '">' +
-          (a.category === '결재 사항' ? '<button type="button" class="btn btn-direct" data-action="direct" data-id="' + esc(a.id) + '">' + ICON.check + '직접 승인</button>' : '') +
+        '<div class="a-actions' + (showDirect ? ' a-actions-4' : '') + '">' +
+          (showDirect ? '<button type="button" class="btn btn-direct" data-action="direct" data-id="' + esc(a.id) + '">' + ICON.check + '직접 승인</button>' : '') +
           '<button type="button" class="btn btn-approve" data-action="approve" data-id="' + esc(a.id) + '">' + ICON.check + '승인</button>' +
           '<button type="button" class="btn btn-hold" data-action="hold" data-id="' + esc(a.id) + '">' + ICON.pause + '보류</button>' +
           '<button type="button" class="btn btn-reject" data-action="reject" data-id="' + esc(a.id) + '">' + ICON.x + '반려</button>' +
@@ -4663,7 +4696,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
   function setCategory(next){
     categoryFilter = next && CATEGORIES.indexOf(next) >= 0 ? next : 'all';
+    approvalKindFilter = 'all';
     if(categoryFilter !== '요청 사항') approvalQuery = '';
+    renderPanel();
+  }
+  function setApprovalKind(next){
+    approvalKindFilter = (next === 'trial' || next === 'culture') ? next : 'all';
     renderPanel();
   }
   function setMemberFilter(key){
@@ -5140,6 +5178,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'approval-filter': setApprovalFilter(el.getAttribute('data-filter')); break;
       case 'approval-sort': setApprovalSort(el.getAttribute('data-sort')); break;
       case 'category': setCategory(el.getAttribute('data-category')); break;
+      case 'approval-kind': setApprovalKind(el.getAttribute('data-kind')); break;
       case 'clear-approval-search': clearApprovalSearch(); break;
       case 'memo-chip': appendMemoChip(id, el.getAttribute('data-text')); break;
       case 'assign-chip': insertAssignee(el.getAttribute('data-member')); break;
