@@ -495,8 +495,10 @@ html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-widt
    검색란 폭이 줄지 않고 오른쪽 끝선이 위아래 줄과 0px로 맞는다.
    (폰 규칙 @media (max-width:720px)은 그대로 두고 PC에만 적용) */
 @media (min-width:721px){
-  .subbar .chip-set{order:2}
-  .subbar .a-search{order:3;position:relative;flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;flex-wrap:nowrap}
+  .subbar .chip-set{order:1;margin-left:0}
+  .subbar .a-filters{display:flex;align-items:center;gap:10px;order:2;margin-left:auto}
+  .subbar .a-subfilter{order:3;flex:0 0 100%;display:flex;align-items:center}
+  .subbar .a-search{order:4;position:relative;flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;flex-wrap:nowrap}
   .subbar .a-search-box,
   html[data-font="xl"] .subbar .a-search-box{flex:0 1 100%;width:100%;max-width:none;min-width:150px}
   .subbar .a-search-input,
@@ -3674,17 +3676,22 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         ['trial', '체험단 ' + triCnt],
         ['culture', '전시·공연 ' + culCnt]
       ];
-      subFilterChips = '<span class="seg" role="group" aria-label="결재 사항 세부 필터">' +
+      subFilterChips = '<div class="a-subfilter"><span class="seg" role="group" aria-label="결재 사항 세부 필터">' +
         kindBtns.map(function(pair){
           return '<button type="button" class="' + (approvalKindFilter === pair[0] ? 'is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
         }).join('') +
-      '</span>';
+      '</span></div>';
     }
 
     /* 검색란은 분류 칩 줄(chip-set) 뒤에 둔다 — 폰에서는 [정렬 줄] → [분류 칩] → [검색란] → 카드 순서가 된다.
        PC는 아래에서 검색란을 탭 바 오른쪽 빈자리로 옮긴다. */
     var toolbar = '<div class="subbar">' +
-      subFilterChips +
+      '<span class="chip-set">' +
+        ['all'].concat(CATEGORIES).map(function(c){
+          var label = c === 'all' ? '전체' : c;
+          return '<button type="button" class="chip' + (categoryFilter === c ? ' is-on' : '') + '" data-action="category" data-category="' + esc(c) + '">' + esc(label) + '</button>';
+        }).join('') +
+      '</span>' +
       '<div class="a-filters">' +
       '<span class="seg" role="group" aria-label="결재 상태">' +
         '<button type="button" data-action="approval-filter" data-filter="pending" class="' + (approvalFilter === 'pending' ? 'is-on' : '') + '">대기 중 ' + v.pendingCount + '</button>' +
@@ -3695,12 +3702,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" data-action="approval-sort" data-sort="new" class="' + (approvalSort === 'new' ? 'is-on' : '') + '">최신순</button>' +
       '</span>' +
       '</div>' +
-      '<span class="chip-set">' +
-        ['all'].concat(CATEGORIES).map(function(c){
-          var label = c === 'all' ? '전체' : c;
-          return '<button type="button" class="chip' + (categoryFilter === c ? ' is-on' : '') + '" data-action="category" data-category="' + esc(c) + '">' + esc(label) + '</button>';
-        }).join('') +
-      '</span>' +
+      subFilterChips +
       approvalSearchBar(v) +
     '</div>';
 
