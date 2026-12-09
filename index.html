@@ -434,15 +434,15 @@ a{color:inherit}
 }
 .a-kind-wrap{position:relative;display:inline-flex;align-items:center}
 .a-kind-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  background:#F6EDF0;border:1px solid #EDDDE2;border-radius:999px;
-  padding:9px 12px;font-size:calc(15px * var(--fs));font-weight:650;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  background:transparent;border:0;border-radius:8px;
+  padding:6px 7px;font-size:calc(14.5px * var(--fs));font-weight:650;color:var(--muted);
   cursor:pointer;white-space:nowrap;line-height:1.2;
-  transition:background .16s,color .16s,box-shadow .16s,border-color .16s;
+  transition:color .16s,background .16s;
 }
-.a-kind-btn svg{width:15px;height:15px;flex:0 0 15px}
-.a-kind-btn:hover{color:var(--ink);border-color:#DFC4CD}
-.a-kind-btn.is-on{background:#FFFDFC;border-color:#E3CBD3;color:var(--pink-deep);box-shadow:0 0 0 2px rgba(200,109,138,.08),var(--shadow-sm)}
+.a-kind-btn svg{width:16px;height:16px;flex:0 0 16px}
+.a-kind-btn:hover{color:var(--ink);background:rgba(200,109,138,.08)}
+.a-kind-btn.is-on{color:var(--pink-deep)}
 .a-kind-menu{
   position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:168px;
   background:#FFFDFC;border:1px solid #EDDDE2;border-radius:16px;padding:6px;
@@ -523,7 +523,6 @@ html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-widt
 @media (min-width:721px){
   .subbar{gap:8px}
   .subbar .a-filters{display:flex;align-items:center;gap:8px;order:0;margin-left:0}
-  .subbar .a-kind-wrap{order:1;flex:0 0 auto;margin-top:0}
   .subbar .chip-set{order:2;margin-left:auto}
   .subbar .a-search{order:4;position:relative;flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;flex-wrap:nowrap}
   .subbar .a-search-box,
@@ -3722,6 +3721,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
        PC는 아래에서 검색란을 탭 바 오른쪽 빈자리로 옮긴다. */
     var toolbar = '<div class="subbar">' +
       '<span class="chip-set">' +
+        subFilterChips +
         ['all'].concat(CATEGORIES).map(function(c){
           var label = c === 'all' ? '전체' : c;
           return '<button type="button" class="chip' + (categoryFilter === c ? ' is-on' : '') + '" data-action="category" data-category="' + esc(c) + '">' + esc(label) + '</button>';
@@ -3737,7 +3737,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" data-action="approval-sort" data-sort="new" class="' + (approvalSort === 'new' ? 'is-on' : '') + '">최신순</button>' +
       '</span>' +
       '</div>' +
-      subFilterChips +
       approvalSearchBar(v) +
     '</div>';
 
