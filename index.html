@@ -1010,6 +1010,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-dots{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;flex:1;width:100%;min-height:7px}
 .cal-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);flex:0 0 6px}
 .cal-dot.is-ev{background:var(--pink-strong)}
+.cal-dot.is-culture{background:var(--violet)}
 .cal-dot.is-team{background:var(--violet)}
 .cal-dot.is-done{opacity:.35}
 .cal-day-top{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
@@ -1059,6 +1060,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     background:#EEF8F4;color:#27634D;border-left:3px solid var(--mint);
   }
   .cal-ev-chip.is-ev{background:#FDF1F5;color:#7D3950;border-left-color:var(--pink-strong)}
+  .cal-ev-chip.is-culture{background:#F3EFFB;color:#5A4A85;border-left-color:var(--violet)}
   .cal-ev-chip.is-done{opacity:.5;text-decoration:line-through}
   .cal-ev-chip-time{font-weight:750;margin-right:3px;font-variant-numeric:tabular-nums}
   .cal-more-txt{display:block;font-size:11px;font-weight:700;color:var(--muted);text-align:left;padding-left:2px}
@@ -1117,6 +1119,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   background:var(--mint-soft);border:1px solid #BEE2D4;border-radius:999px;padding:2px 9px;
 }
 .cal-badge.is-team{color:#5A4A85;background:var(--violet-soft);border-color:#DED6EC}
+.cal-badge.is-culture{color:#5A4A85;background:var(--violet-soft);border-color:#DED6EC}
 .cal-badge.is-done{color:var(--mint-ink);background:var(--mint-soft);border-color:#D7E5DC}
 .cal-time{
   font-size:calc(14px * var(--fs));font-weight:750;color:var(--ink-2);
@@ -1756,7 +1759,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   /* 달력(월간): 보여 주는 달 · 고른 날짜 · '이 날 일정 추가' 입력값 */
   var calCursor = null;               // { y:2026, m:11 }
   var calSelected = '';               // 'YYYY-MM-DD'
-  var calFilter = 'all';              // 'all' | 'ev' | 'due'
+  var calFilter = 'all';              // 'all' | 'ev' | 'due' | 'culture' | 'diet'
+  function isCultureEvent(ev){
+    return !!(ev && (ev.kind === 'culture' || /^🎨|^\[전시|^\[공연|^\[상영|^\[행사/.test(String(ev.title || ''))));
+  }
   var calForm = { title:'', time:'', memo:'' };
   var calError = '';
   var calEdit = null;                 // { id, date, title, time, memo }
@@ -2650,32 +2656,36 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var labels = '';
       var shown = 0;
       var labelShown = 0;
-      var filteredTotal = isDiet ? total : ((calFilter !== 'due' ? data.events.length : 0) + (calFilter !== 'ev' ? data.approvals.length : 0));
+      var showPersonalEv = (calFilter === 'all' || calFilter === 'ev');
+      var showCultureEv = (calFilter === 'all' || calFilter === 'culture');
+      var showDue = (calFilter === 'all' || calFilter === 'due');
+      var visibleEvents = isDiet ? [] : data.events.filter(function(ev){
+        return isCultureEvent(ev) ? showCultureEv : showPersonalEv;
+      });
+      var visibleApprovals = (!isDiet && showDue) ? data.approvals : [];
+      var filteredTotal = isDiet ? total : (visibleEvents.length + visibleApprovals.length);
       var maxLabels = isDiet ? 0 : (filteredTotal > 3 ? 2 : 3);
       if(!isDiet){
-        if(calFilter !== 'due'){
-          data.events.forEach(function(ev){
-            if(shown < 4){
-              dots += '<span class="cal-dot is-ev' + (ev.done ? ' is-done' : '') + '"></span>';
-              shown++;
-            }
-            if(labelShown < maxLabels){
-              labels += '<span class="cal-ev-chip is-ev' + (ev.done ? ' is-done' : '') + '" title="' + esc((ev.time ? ev.time + ' ' : '') + ev.title) + '">' +
-                (ev.time ? '<span class="cal-ev-chip-time">' + esc(ev.time) + '</span>' : '') + calTitleHtml(ev.title) +
-              '</span>';
-              labelShown++;
-            }
-          });
-        }
-        if(calFilter !== 'ev'){
-          data.approvals.forEach(function(a){
-            if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
-            if(labelShown < maxLabels){
-              labels += '<span class="cal-ev-chip" title="' + esc(a.title) + '">' + esc(a.title) + '</span>';
-              labelShown++;
-            }
-          });
-        }
+        visibleEvents.forEach(function(ev){
+          var cul = isCultureEvent(ev);
+          if(shown < 4){
+            dots += '<span class="cal-dot ' + (cul ? 'is-culture' : 'is-ev') + (ev.done ? ' is-done' : '') + '"></span>';
+            shown++;
+          }
+          if(labelShown < maxLabels){
+            labels += '<span class="cal-ev-chip ' + (cul ? 'is-culture' : 'is-ev') + (ev.done ? ' is-done' : '') + '" title="' + esc((ev.time ? ev.time + ' ' : '') + ev.title) + '">' +
+              (ev.time ? '<span class="cal-ev-chip-time">' + esc(ev.time) + '</span>' : '') + calTitleHtml(ev.title) +
+            '</span>';
+            labelShown++;
+          }
+        });
+        visibleApprovals.forEach(function(a){
+          if(shown < 4){ dots += '<span class="cal-dot"></span>'; shown++; }
+          if(labelShown < maxLabels){
+            labels += '<span class="cal-ev-chip" title="' + esc(a.title) + '">' + esc(a.title) + '</span>';
+            labelShown++;
+          }
+        });
       }
       var hol = KR_HOLIDAYS[key] || '';
       var cls = 'cal-day';
@@ -2719,9 +2729,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" class="cal-filter' + (calFilter === 'all' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="all">전체</button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'due' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="due"><span class="cal-dot"></span><span>업무</span></button>' +
+        '<button type="button" class="cal-filter' + (calFilter === 'culture' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="culture"><span class="cal-dot is-culture"></span><span>전시·공연</span></button>' +
         '<button type="button" class="cal-filter is-diet' + (isDiet ? ' is-on' : '') + '" data-action="cal-filter" data-filter="diet" aria-pressed="' + (isDiet ? 'true' : 'false') + '">' + DIET_HEART_ICON + '다이어트</button>' +
         (isDiet && isPcCal ? '<button type="button" class="cal-filter" data-action="diet-open-stats">' + DIET_CHART_ICON + '그래프</button>' : '') +
-        (!isDiet && isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">' + (calFilter === 'ev' ? '📋 내 일정 목록' : '📋 업무 목록') + '</button>' : '') +
+        (!isDiet && isPcCal && calFilter !== 'all' ? '<button type="button" class="cal-filter" data-action="cal-open-gather">' + (calFilter === 'ev' ? '📋 내 일정 목록' : (calFilter === 'culture' ? '📋 전시·공연 목록' : '📋 업무 목록')) + '</button>' : '') +
       '</div>' +
       (isDiet && !isPcCal ? '<div class="diet-panel">' + dietPanelHtml() + '</div>' : '') +
       (!isDiet && !isPcCal ? '<div class="cal-detail-inline">' + calDetailHtml(map, calSelected, false) + '</div>' : '') +
@@ -2752,8 +2763,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var data = { events:[], approvals:[] };
     var evRows = [], apRows = [];
     if(isGather){
-      if(calFilter === 'ev'){
-        evRows = calMonthCollect(map, 'events').sort(function(a, b){
+      if(calFilter === 'ev' || calFilter === 'culture'){
+        evRows = calMonthCollect(map, 'events').filter(function(r){
+          return calFilter === 'culture' ? isCultureEvent(r.item) : !isCultureEvent(r.item);
+        }).sort(function(a, b){
           var da = a.item.done ? 1 : 0, db = b.item.done ? 1 : 0;
           if(da !== db) return da - db;
           return a.day.localeCompare(b.day) || String(a.item.time || '99:99').localeCompare(String(b.item.time || '99:99'));
@@ -2768,18 +2781,19 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var p = parseISODay(day) || { y:calCursor.y, m:calCursor.m, d:1 };
     var dow = CAL_DOW[new Date(p.y, p.m - 1, p.d).getDay()];
     var total = evRows.length + apRows.length;
+    var gatherLabel = calFilter === 'ev' ? '내 일정' : (calFilter === 'culture' ? '전시·공연' : '업무');
     var headTitle = isGather
-      ? (calCursor.m + '월 ' + (calFilter === 'ev' ? '내 일정 모아보기' : '업무 모아보기'))
+      ? (calCursor.m + '월 ' + gatherLabel + ' 모아보기')
       : (p.m + '월 ' + p.d + '일 (' + dow + ')');
     var h = '<div class="cal-detail" id="' + (isPop ? 'calDetailPop' : 'calDetail') + '">' +
       '<div class="cal-detail-head"><h3>' + headTitle + '</h3>' +
-        '<span class="cal-count">' + (total ? (calFilter === 'due' ? '업무 ' : '일정 ') + total + '건' : (calFilter === 'due' ? '업무 없음' : '일정 없음')) + '</span>' +
+        '<span class="cal-count">' + (total ? (calFilter === 'due' ? '업무 ' : (calFilter === 'culture' ? '전시·공연 ' : '일정 ')) + total + '건' : (calFilter === 'due' ? '업무 없음' : (calFilter === 'culture' ? '전시·공연 없음' : '일정 없음'))) + '</span>' +
         (!isGather && KR_HOLIDAYS[day] ? '<span class="cal-holiday">' + esc(KR_HOLIDAYS[day]) + '</span>' : '') +
         (!isGather && day === isoDay(0) ? '<span class="cal-now">오늘</span>' : '') +
         (isPop ? '<button type="button" class="cal-pop-close" data-action="cal-close-pop" aria-label="팝업 닫기">✕</button>' : '') +
       '</div>';
 
-    if(!total) h += '<p class="cal-empty">' + (isGather ? (calCursor.m + '월에는 등록된 ' + (calFilter === 'ev' ? '내 일정이' : '업무가') + ' 아직 없어요.') : '이 날은 아직 일정이 없어요. 아래에서 바로 추가할 수 있어요.') + '</p>';
+    if(!total) h += '<p class="cal-empty">' + (isGather ? (calCursor.m + '월에는 등록된 ' + (calFilter === 'ev' ? '내 일정이' : (calFilter === 'culture' ? '전시·공연이' : '업무가')) + ' 아직 없어요.') : '이 날은 아직 일정이 없어요. 아래에서 바로 추가할 수 있어요.') + '</p>';
 
     evRows.forEach(function(row){
       var ev = row.item;
@@ -2806,6 +2820,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           '<span class="cal-item-title">' + calTitleHtml(ev.title) + '</span>' +
           '<span class="cal-item-meta">' +
             (isGather ? calDayTag(row.day) : '') +
+            (isCultureEvent(ev) ? '<span class="cal-badge is-culture">전시·공연</span>' : '') +
             (ev.time ? '<span class="cal-time">' + esc(ev.time) + '</span>' : '') +
             (ev.done ? '<span class="cal-badge is-done">완료</span>' : '') +
           '</span>' +
@@ -2896,7 +2911,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       time: normCalTime(calForm.time),
       title: title,
       memo: String(calForm.memo || '').trim(),
-      kind: 'personal',
+      kind: calFilter === 'culture' ? 'culture' : 'personal',
       done: false,
       updatedAt: nowISO()
     };
