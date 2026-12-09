@@ -3612,7 +3612,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function approvalView(){
     var list = byMember(state.approvals, memberFilter);
     var pendingCount = list.filter(function(a){ return a.status === 'pending'; }).length;
-    var q = categoryFilter === '요청 사항' ? approvalQueryTrim() : '';
+    var q = (categoryFilter === '요청 사항' || categoryFilter === '결재 사항') ? approvalQueryTrim() : '';
     var show = list.filter(function(a){
       return approvalFilter === 'pending' ? a.status === 'pending' : a.status !== 'pending';
     });
@@ -3641,7 +3641,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
 
   function approvalSearchBar(v){
-    if(categoryFilter !== '요청 사항') return '';
+    if(categoryFilter !== '요청 사항' && categoryFilter !== '결재 사항') return '';
     return '<div class="a-search' + (v.q && v.show.length ? ' has-count' : '') + '" role="search">' +
       '<div class="a-search-box">' +
         '<span class="a-search-ico" aria-hidden="true">' + ICON.search + '</span>' +
@@ -3768,11 +3768,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(v.q){
       var otherLabel = approvalFilter === 'pending' ? '처리 완료' : '대기 중';
       var others = byMember(state.approvals, memberFilter).filter(function(a){
-        if(a.category !== '요청 사항') return false;
+        if(a.category !== categoryFilter) return false;
         var sameSide = approvalFilter === 'pending' ? a.status !== 'pending' : a.status === 'pending';
         return sameSide && approvalMatches(a, v.q);
       }).length;
-      return '<div class="empty search-empty"><strong>‘' + esc(v.q) + '’에 맞는 요청 사항이 없어요</strong>' +
+      return '<div class="empty search-empty"><strong>‘' + esc(v.q) + '’에 맞는 ' + esc(categoryFilter) + '이 없어요</strong>' +
         '<p>다른 낱말로 찾아보거나 검색어를 지워 보세요.' + (others ? '<br>' + otherLabel + ' 목록에 ' + others + '건 있어요.' : '') + '</p>' +
         '<button type="button" class="btn" data-action="clear-approval-search">검색어 지우기</button></div>';
     }
@@ -4697,7 +4697,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function setCategory(next){
     categoryFilter = next && CATEGORIES.indexOf(next) >= 0 ? next : 'all';
     approvalKindFilter = 'all';
-    if(categoryFilter !== '요청 사항') approvalQuery = '';
+    if(categoryFilter !== '요청 사항' && categoryFilter !== '결재 사항') approvalQuery = '';
     renderPanel();
   }
   function setApprovalKind(next){
