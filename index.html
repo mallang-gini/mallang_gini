@@ -432,6 +432,32 @@ a{color:inherit}
   border:1px solid transparent;background:transparent;color:var(--muted);
   border-radius:999px;padding:7px 13px;font-size:calc(15px * var(--fs));font-weight:650;cursor:pointer;
 }
+.a-kind-wrap{position:relative;display:inline-flex;align-items:center}
+.a-kind-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:#F6EDF0;border:1px solid #EDDDE2;border-radius:999px;
+  padding:9px 12px;font-size:calc(15px * var(--fs));font-weight:650;color:var(--muted);
+  cursor:pointer;white-space:nowrap;line-height:1.2;
+  transition:background .16s,color .16s,box-shadow .16s,border-color .16s;
+}
+.a-kind-btn svg{width:15px;height:15px;flex:0 0 15px}
+.a-kind-btn:hover{color:var(--ink);border-color:#DFC4CD}
+.a-kind-btn.is-on{background:#FFFDFC;border-color:#E3CBD3;color:var(--pink-deep);box-shadow:0 0 0 2px rgba(200,109,138,.08),var(--shadow-sm)}
+.a-kind-menu{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:168px;
+  background:#FFFDFC;border:1px solid #EDDDE2;border-radius:16px;padding:6px;
+  box-shadow:0 12px 28px rgba(45,28,34,.12);display:none;flex-direction:column;gap:2px;
+}
+.a-kind-wrap.is-open .a-kind-menu{display:flex}
+.a-kind-opt{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  border:0;background:transparent;border-radius:11px;padding:9px 12px;
+  font-size:calc(15px * var(--fs));font-weight:650;color:var(--ink);cursor:pointer;text-align:left;
+}
+.a-kind-opt:hover{background:#F6EDF0}
+.a-kind-opt.is-on{background:#F9EBEF;color:var(--pink-deep)}
+.a-kind-cnt{font-size:calc(13.5px * var(--fs));color:var(--muted);font-weight:600}
+.a-kind-opt.is-on .a-kind-cnt{color:var(--pink-deep)}
 .chip:hover{color:var(--ink);background:#F7EFF2}
 .chip.is-on{background:#FFFDFC;border-color:#E3CBD3;color:var(--pink-deep);box-shadow:0 0 0 3px rgba(200,109,138,.08), var(--shadow-sm)}
 
@@ -496,8 +522,8 @@ html[data-font="xl"] .subbar .a-search-box{flex-basis:250px;width:250px;max-widt
    (폰 규칙 @media (max-width:720px)은 그대로 두고 PC에만 적용) */
 @media (min-width:721px){
   .subbar{gap:8px}
-  .subbar .a-subfilter{order:0;flex:0 0 auto;margin-top:0}
-  .subbar .a-filters{display:flex;align-items:center;gap:8px;order:1;margin-left:0}
+  .subbar .a-filters{display:flex;align-items:center;gap:8px;order:0;margin-left:0}
+  .subbar .a-kind-wrap{order:1;flex:0 0 auto;margin-top:0}
   .subbar .chip-set{order:2;margin-left:auto}
   .subbar .a-search{order:4;position:relative;flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;flex-wrap:nowrap}
   .subbar .a-search-box,
@@ -1663,6 +1689,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     heartFill:'<svg viewBox="0 0 16 16" fill="#C86D8A" stroke="#C86D8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13.7S2.2 9.9 2.2 5.7A3.2 3.2 0 0 1 8 3.8a3.2 3.2 0 0 1 5.8 1.9c0 4.2-5.8 8-5.8 8Z"/></svg>',
     pause:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 4v8M10 4v8"/></svg>',
     x:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>',
+    filter:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 3.2h11.6L9.4 8.3v3.9l-2.8 1.3V8.3L2.2 3.2Z"/></svg>',
     eye:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.7 8S4.1 3.9 8 3.9 14.3 8 14.3 8 11.9 12.1 8 12.1 1.7 8 1.7 8z"/><circle cx="8" cy="8" r="1.8"/></svg>',
     link:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 11.4l6.8-6.8"/><path d="M6.2 4.6h5.2v5.2"/></svg>',
     search:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3l3.2 3.2"/></svg>',
@@ -1746,6 +1773,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var approvalSort = 'due';           // due(마감 임박순) | new(최신순)
   var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항
   var approvalKindFilter = 'all';     // all | trial | culture (결재 사항 내부 필터)
+  var approvalKindMenuOpen = false;
   function isCultureApproval(a){
     if(!a) return false;
     if(a.subCategory === 'culture') return true;
@@ -3673,15 +3701,21 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var culCnt = catBase.filter(isCultureApproval).length;
       var triCnt = catBase.length - culCnt;
       var kindBtns = [
-        ['all', '전체 ' + catBase.length],
-        ['trial', '체험단 ' + triCnt],
-        ['culture', '전시·공연 ' + culCnt]
+        ['all', '전체', catBase.length],
+        ['trial', '체험단', triCnt],
+        ['culture', '전시·공연', culCnt]
       ];
-      subFilterChips = '<span class="seg a-subfilter" role="group" aria-label="결재 사항 세부 필터">' +
-        kindBtns.map(function(pair){
-          return '<button type="button" class="' + (approvalKindFilter === pair[0] ? 'is-on' : '') + '" data-action="approval-kind" data-kind="' + pair[0] + '">' + esc(pair[1]) + '</button>';
-        }).join('') +
-      '</span>';
+      var activeKindLabel = approvalKindFilter === 'trial' ? '체험단' : (approvalKindFilter === 'culture' ? '전시·공연' : '');
+      subFilterChips = '<div class="a-kind-wrap' + (approvalKindMenuOpen ? ' is-open' : '') + '">' +
+        '<button type="button" class="a-kind-btn' + (approvalKindFilter !== 'all' ? ' is-on' : '') + '" data-action="toggle-kind-menu" aria-haspopup="true" aria-expanded="' + (approvalKindMenuOpen ? 'true' : 'false') + '" aria-label="결재 사항 세부 필터" title="세부 필터 (전체 · 체험단 · 전시·공연)">' +
+          ICON.filter + (activeKindLabel ? '<span>' + esc(activeKindLabel) + '</span>' : '') +
+        '</button>' +
+        '<div class="a-kind-menu" role="menu" aria-label="결재 사항 세부 필터">' +
+          kindBtns.map(function(item){
+            return '<button type="button" role="menuitemradio" aria-checked="' + (approvalKindFilter === item[0] ? 'true' : 'false') + '" class="a-kind-opt' + (approvalKindFilter === item[0] ? ' is-on' : '') + '" data-action="approval-kind" data-kind="' + item[0] + '"><span>' + esc(item[1]) + '</span><span class="a-kind-cnt">' + item[2] + '</span></button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
     }
 
     /* 검색란은 분류 칩 줄(chip-set) 뒤에 둔다 — 폰에서는 [정렬 줄] → [분류 칩] → [검색란] → 카드 순서가 된다.
@@ -4699,12 +4733,25 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function setCategory(next){
     categoryFilter = next && CATEGORIES.indexOf(next) >= 0 ? next : 'all';
     approvalKindFilter = 'all';
+    approvalKindMenuOpen = false;
     if(categoryFilter !== '요청 사항' && categoryFilter !== '결재 사항') approvalQuery = '';
     renderPanel();
   }
   function setApprovalKind(next){
     approvalKindFilter = (next === 'trial' || next === 'culture') ? next : 'all';
+    approvalKindMenuOpen = false;
     renderPanel();
+  }
+  function toggleKindMenu(){
+    approvalKindMenuOpen = !approvalKindMenuOpen;
+    var wrap = document.querySelector('.a-kind-wrap');
+    if(wrap){
+      wrap.classList.toggle('is-open', approvalKindMenuOpen);
+      var btn = wrap.querySelector('.a-kind-btn');
+      if(btn) btn.setAttribute('aria-expanded', approvalKindMenuOpen ? 'true' : 'false');
+    }else{
+      renderPanel();
+    }
   }
   function setMemberFilter(key){
     memberFilter = key && isMember(key) ? key : null;
@@ -5180,6 +5227,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'approval-filter': setApprovalFilter(el.getAttribute('data-filter')); break;
       case 'approval-sort': setApprovalSort(el.getAttribute('data-sort')); break;
       case 'category': setCategory(el.getAttribute('data-category')); break;
+      case 'toggle-kind-menu': toggleKindMenu(); break;
       case 'approval-kind': setApprovalKind(el.getAttribute('data-kind')); break;
       case 'clear-approval-search': clearApprovalSearch(); break;
       case 'memo-chip': appendMemoChip(id, el.getAttribute('data-text')); break;
@@ -5276,6 +5324,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
     document.addEventListener('click', function(e){
       var t = e.target;
+      if(approvalKindMenuOpen && (!t || typeof t.closest !== 'function' || !t.closest('.a-kind-wrap'))){
+        approvalKindMenuOpen = false;
+        var wrap = document.querySelector('.a-kind-wrap');
+        if(wrap){
+          wrap.classList.remove('is-open');
+          var kbtn = wrap.querySelector('.a-kind-btn');
+          if(kbtn) kbtn.setAttribute('aria-expanded', 'false');
+        }
+      }
       var el = t && typeof t.closest === 'function' ? t.closest('[data-action]') : null;
       if(!el) return;
       var action = el.getAttribute('data-action');
