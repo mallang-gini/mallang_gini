@@ -418,15 +418,15 @@ a{color:inherit}
 
 /* ============ sub toolbar ============ */
 .subbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
-.seg{display:inline-flex;background:#F6EDF0;border:1px solid #EDDDE2;border-radius:12px;padding:4px;gap:3px}
+.seg{display:inline-flex;background:#F6EDF0;border:1px solid #EDDDE2;border-radius:999px;padding:3px;gap:2px}
 .seg button{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  border:0;background:transparent;border-radius:9px;padding:9px 14px;
-  font-size:calc(15px * var(--fs));font-weight:680;color:#876572;cursor:pointer;white-space:nowrap;
-  transition:background .16s,color .16s,box-shadow .16s;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 12px;
+  font-size:calc(14.5px * var(--fs));font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap;
+  transition:background .16s,color .16s,box-shadow .16s,border-color .16s;
 }
-.seg button svg{width:16px;height:16px;flex:0 0 16px}
-.seg button.is-on{background:#FFFDFC;color:var(--pink-deep);box-shadow:var(--shadow-sm)}
+.seg button svg{width:15px;height:15px;flex:0 0 15px}
+.seg button.is-on{background:#FFFDFC;border-color:#E3CBD3;color:var(--pink-deep);box-shadow:0 0 0 2px rgba(200,109,138,.08), var(--shadow-sm)}
 .chip-set{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
 .chip{
   border:1px solid transparent;background:transparent;color:var(--muted);
@@ -1349,7 +1349,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .tab{width:100%;font-size:min(calc(16px * var(--fs)),19px);padding:12px 8px;gap:6px;border-radius:14px}
   .tab[aria-selected="true"]{border-radius:14px}
   .tab-count{min-width:24px;height:24px;font-size:calc(14px * var(--fs));padding:0 6px}
-  .seg button{font-size:calc(16px * var(--fs));padding:9px 12px}
+  .seg button{font-size:calc(15.5px * var(--fs));padding:6px 11px}
   .chip{font-size:calc(15.5px * var(--fs));padding:7px 12px}
   .chip-set{margin-left:0;order:2;width:100%}
   .card{padding:17px;border-radius:20px}
