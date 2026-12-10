@@ -2272,8 +2272,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function unreadCount(){
     return pendingApprovals().filter(function(a){ return a.unread; }).length;
   }
+  function isAllInstruction(i){
+    return !i.member || i.member === 'all' || i.member === '전체' || !isMember(i.member);
+  }
   function openInstructionCount(){
-    return state.instructions.filter(function(i){ return !i.done; }).length;
+    return state.instructions.filter(function(i){ return !isAllInstruction(i) && !i.done; }).length;
   }
   function doneTodoCount(){
     return state.todos.filter(function(t){ return t.status === 'done'; }).length;
@@ -2351,7 +2354,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var totalTodos = state.todos.length;
     var doneTodos = doneTodoCount();
     var pct = totalTodos ? Math.round((doneTodos / totalTodos) * 100) : 0;
-    var totalIns = state.instructions.length;
+    var personalIns = state.instructions.filter(function(i){ return !isAllInstruction(i); });
+    var totalIns = personalIns.length;
     var openIns = openInstructionCount();
     var doneIns = totalIns - openIns;
     var insPct = totalIns ? Math.round((doneIns / totalIns) * 100) : 0;
@@ -2438,7 +2442,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var scoped = {
       approvals: byMember(state.approvals, memberFilter).filter(function(a){ return a.status === 'pending'; }).length,
       todos: byMember(state.todos, memberFilter).filter(function(t){ return t.status !== 'done'; }).length,
-      instructions: byMember(state.instructions, memberFilter).filter(function(i){ return !i.done; }).length
+      instructions: byMember(state.instructions, memberFilter).filter(function(i){ return !isAllInstruction(i) && !i.done; }).length
     };
     var items = [
       { key:'approvals', label:'결재함', count: scoped.approvals },
@@ -4011,16 +4015,19 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
      ========================================================= */
   function renderInstructions(el){
     var list = byMember(state.instructions, memberFilter);
-    var renderInsGroup = function(name, title, tint, avatarChar, items){
+    var renderInsGroup = function(name, title, tint, avatarChar, items, isNotice){
       if(!items.length) return '';
       var open = items.filter(function(i){ return !i.done; }).length;
       var doneCnt = items.length - open;
       var rows = items.slice().sort(function(a, b){
-        if(a.done !== b.done) return a.done ? 1 : -1;
+        if(!isNotice && a.done !== b.done) return a.done ? 1 : -1;
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       }).map(function(i){
-        return '<li class="ins-item' + (i.done ? ' is-done' : '') + '">' +
-          '<button type="button" class="check' + (i.done ? ' is-on' : '') + '" data-action="toggle-instruction" data-id="' + esc(i.id) + '" aria-pressed="' + (i.done ? 'true' : 'false') + '" aria-label="완료 표시">' + (i.done ? ICON.check : '') + '</button>' +
+        var lead = isNotice
+          ? '<span class="member-chip" style="flex-shrink:0;margin-top:2px">공지</span>'
+          : '<button type="button" class="check' + (i.done ? ' is-on' : '') + '" data-action="toggle-instruction" data-id="' + esc(i.id) + '" aria-pressed="' + (i.done ? 'true' : 'false') + '" aria-label="완료 표시">' + (i.done ? ICON.check : '') + '</button>';
+        return '<li class="ins-item' + (!isNotice && i.done ? ' is-done' : '') + '">' +
+          lead +
           '<div class="ins-main">' +
             '<span class="ins-text">' + esc(i.text) + '</span>' +
             (i.image ? '<img class="attach-thumb" src="' + esc(i.image) + '" data-action="open-image" data-src="' + esc(i.image) + '" alt="첨부 사진" loading="lazy">' : '') +
@@ -4029,21 +4036,22 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           '<button type="button" class="icon-btn icon-btn-sm" data-action="delete-instruction" data-id="' + esc(i.id) + '" aria-label="지시사항 삭제">' + ICON.trash + '</button>' +
         '</li>';
       }).join('');
+      var countText = isNotice ? ('공지 ' + items.length + '건') : ('완료 ' + doneCnt + '/' + items.length + '건 · 대기 ' + open + '건');
       return '<div class="ins-group">' +
         '<div class="ins-head">' +
           '<span class="avatar tint-' + tint + '">' + esc(avatarChar) + '</span>' +
           '<span class="ins-name">' + esc(name) + '</span>' +
           '<span class="member-chip">' + esc(title) + '</span>' +
-          '<span class="ins-count">완료 ' + doneCnt + '/' + items.length + '건 · 대기 ' + open + '건</span>' +
+          '<span class="ins-count">' + countText + '</span>' +
         '</div>' +
         '<ul class="ins-list">' + rows + '</ul>' +
       '</div>';
     };
 
-    var allItems = list.filter(function(i){ return !i.member || i.member === 'all' || i.member === '전체' || !isMember(i.member); });
-    var groups = renderInsGroup('전체 공지', '전원 필독', 'pink', '전', allItems) + MEMBERS.map(function(m){
+    var allItems = list.filter(function(i){ return isAllInstruction(i); });
+    var groups = renderInsGroup('전체 공지', '전원 필독', 'pink', '전', allItems, true) + MEMBERS.map(function(m){
       var items = list.filter(function(i){ return i.member === m.key; });
-      return renderInsGroup(m.name, m.title, m.tint, m.name.slice(0, 1), items);
+      return renderInsGroup(m.name, m.title, m.tint, m.name.slice(0, 1), items, false);
     }).join('');
 
     var msg = '';
@@ -4604,6 +4612,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function toggleInstruction(id){
     for(var i = 0; i < state.instructions.length; i++){
       if(state.instructions[i].id === id){
+        if(isAllInstruction(state.instructions[i])) return false;
         state.instructions[i].done = !state.instructions[i].done;
         touch(); saveItem('instruction', state.instructions[i]); renderAll();
         return true;
