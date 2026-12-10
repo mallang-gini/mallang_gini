@@ -496,8 +496,8 @@ a{color:inherit}
    검색란은 분류 칩 줄 바로 아래에서 아래 결재 카드와 같은 폭(100%)을 꽉 채운다.
    두 정렬 줄은 inline-grid 묶음이라 어떤 폰 폭에서도 한 줄에 나란히 남는다. */
 @media (max-width:720px){
-  .subbar .chip-set{order:1;flex:0 0 100%;width:100%;margin-left:0;align-items:center}
-  .a-filters{display:inline-grid;grid-template-columns:auto auto;gap:8px 4px;align-items:center;justify-items:start;max-width:100%;min-width:0;order:2}
+  .a-filters{display:inline-grid;grid-template-columns:auto auto;gap:8px 4px;align-items:center;justify-items:start;max-width:100%;min-width:0;order:1}
+  .subbar .chip-set{order:2;flex:0 0 100%;width:100%;margin-left:0;align-items:center}
   .subbar > .a-search{flex:0 0 100%;width:100%;max-width:none;min-width:0;margin:0;gap:6px 10px;order:3;position:relative}
   .subbar > .a-search .a-search-box{flex:0 0 100%;width:100%;max-width:none;min-width:0}
   /* 폰에서도 'N건 찾았어요'는 PC와 똑같이 검색란 알약 안, × 지우기 왼쪽에 겹쳐 둔다.
