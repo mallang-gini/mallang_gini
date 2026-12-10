@@ -4096,10 +4096,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return '@' + memberOf(t).name;
   }
 
-  /* 위 = 오래된 말, 아래 = 최신 말 (카톡처럼 시간순) */
+  /* 위 = 오래된 말, 아래 = 최신 말 (카톡처럼 시간순; date에 시간이 없으면 updatedAt 기준) */
+  function chatTimeIso(c){
+    var s = String((c && c.date) || '');
+    if(s.indexOf('T') !== -1 || s.indexOf(' ') !== -1) return s;
+    return (c && c.updatedAt) || s;
+  }
   function talkSorted(){
     return chatScoped().slice().sort(function(a, b){
-      var ta = new Date(a.date).getTime(), tb = new Date(b.date).getTime();
+      var ta = new Date(chatTimeIso(a)).getTime(), tb = new Date(chatTimeIso(b)).getTime();
       if(ta !== tb) return ta - tb;
       return String(a.id).localeCompare(String(b.id));
     });
@@ -4124,8 +4129,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var prev = null;
     for(var i = 0; i < list.length; i++){
       var c = list[i];
-      var day = chatDayLabel(c.date);
-      var newDay = !prev || chatDayLabel(prev.date) !== day;
+      var day = chatDayLabel(chatTimeIso(c));
+      var newDay = !prev || chatDayLabel(chatTimeIso(prev)) !== day;
       if(newDay) rows.push('<div class="talk-day">' + esc(day) + '</div>');
       var showWho = newDay || prev.sender !== c.sender;
       rows.push(talkBubble(c, showWho));
@@ -4166,7 +4171,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var who = senderOf(c.sender);
     var del = '<button type="button" class="msg-del" data-action="chat-delete" data-id="' + esc(c.id) + '"' +
       ' aria-label="이 말 삭제" title="삭제">' + ICON.trash + '</button>';
-    var time = '<span class="msg-time">' + esc(fmtTime(c.date)) + '</span>';
+    var time = '<span class="msg-time">' + esc(fmtTime(chatTimeIso(c))) + '</span>';
     var bubble = '<div class="msg-bubble" data-action="msg-open">' +
       '<span class="bubble-tag">' + esc(chatTargetTag(c.target)) + '</span>' +
       (c.message ? '<span class="bubble-text">' + esc(c.message) + '</span>' : '') +
