@@ -3875,7 +3875,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var body;
     if(isPending){
       var isCul = isCultureApproval(a);
-      var chips = isCul ? ['거리 멈', '일정 안 맞음', '관심 없음'] : MEMO_CHIPS;
+      var chips = isCul ? ['거리 멈', '일정 안 맞음', '관심 없음', '매뉴얼 반영', '영구 제외'] : MEMO_CHIPS;
       var showDirect = (a.category === '결재 사항' && !isCul);
       body = '<div class="memo">' +
           '<label class="memo-label" for="memo-' + esc(a.id) + '">메모 <span class="req">보류·반려할 때는 필수</span></label>' +
