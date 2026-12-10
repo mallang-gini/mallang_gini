@@ -3844,9 +3844,20 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var m = memberOf(a.from);
     var isPending = a.status === 'pending';
     var catClass = a.category === '보고' ? 'cat-report' : (a.category === '요청 사항' ? 'cat-request' : 'cat-approve');
-    var fields = (a.fields || []).map(function(f){
+    var posterUrl = safeUrl(a.image);
+    var fields = (a.fields || []).filter(function(f){
+      var lb = String(f.label || '').trim();
+      if(!posterUrl && (lb === '포스터' || lb === '이미지' || lb === '사진')){
+        var fu = safeUrl(f.value);
+        if(fu){ posterUrl = fu; return false; }
+      }
+      return true;
+    }).map(function(f){
       return '<div class="field"><dt>' + esc(f.label) + '</dt><dd>' + esc(f.value) + '</dd></div>';
     }).join('');
+    var posterHtml = posterUrl
+      ? '<img class="attach-thumb" src="' + esc(posterUrl) + '" data-action="open-image" data-src="' + esc(posterUrl) + '" alt="포스터" loading="lazy" style="max-width:260px;max-height:320px;margin:10px 0 4px" onerror="this.style.display=\'none\'">'
+      : '';
     var url = safeUrl(a.link);
     var memoDraft = getDraft('memo', a.id);
     var memoValue = memoDraft || (isPending ? '' : a.memo);
@@ -3908,6 +3919,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       head +
       '<h3 class="a-title">' + esc(a.title) + '</h3>' +
       meta +
+      posterHtml +
       (fields ? '<dl class="fields">' + fields + '</dl>' : '') +
       tools +
       body +

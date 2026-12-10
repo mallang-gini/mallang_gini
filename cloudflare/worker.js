@@ -336,6 +336,7 @@ function normalizeItem(type, item, existing) {
       date: str(item.date) || now,
       fields: normalizeFields(item.fields),
       link: str(item.link),
+      image: str(item.image),
       unread: bool(item.unread),
       status: str(item.status) || 'pending',
       memo: str(item.memo),
