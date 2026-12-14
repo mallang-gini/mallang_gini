@@ -904,7 +904,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .ins-text{flex:1;min-width:0;font-size:calc(16.5px * var(--fs));color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
 .ins-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .ins-item.is-done .ins-text{color:var(--muted-2);text-decoration:line-through;text-decoration-color:#D6C0C7}
-.ins-date{font-size:calc(14px * var(--fs));color:var(--muted-2);white-space:nowrap;margin-top:4px}
+.ins-date{font-size:calc(13.5px * var(--fs));color:var(--muted-2);white-space:nowrap;margin-top:2px}
 
 /* 사진 첨부 · 미리보기 · 라이트박스 */
 .attach-btn{
@@ -1427,7 +1427,6 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   .ins-count{font-size:calc(15px * var(--fs))}
   .member-break{display:none}
   .todo-summary .ts-day{margin-left:0}
-  .ins-date{display:none}
   .notice{font-size:calc(16px * var(--fs));padding:11px 13px}
   .memo-label{font-size:calc(16px * var(--fs))}
   textarea{font-size:calc(17px * var(--fs))}
@@ -1742,6 +1741,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var d = toDate(iso);
     if(!d) return '';
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtInsDateTime(iso){
+    var s = String(iso || '');
+    if(s.indexOf('T') !== -1 || s.indexOf(' ') !== -1) return fmtDateTime(iso) || fmtDate(iso);
+    return fmtDate(iso);
   }
   function fmtTime(iso){
     var d = toDate(iso);
@@ -4031,8 +4035,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
           '<div class="ins-main">' +
             '<span class="ins-text">' + esc(i.text) + '</span>' +
             (i.image ? '<img class="attach-thumb" src="' + esc(i.image) + '" data-action="open-image" data-src="' + esc(i.image) + '" alt="첨부 사진" loading="lazy">' : '') +
+            '<span class="ins-date">' + esc(fmtInsDateTime(i.createdAt)) + '</span>' +
           '</div>' +
-          '<span class="ins-date">' + esc(fmtDate(i.createdAt)) + '</span>' +
           '<button type="button" class="icon-btn icon-btn-sm" data-action="delete-instruction" data-id="' + esc(i.id) + '" aria-label="지시사항 삭제">' + ICON.trash + '</button>' +
         '</li>';
       }).join('');
