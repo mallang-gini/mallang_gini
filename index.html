@@ -730,6 +730,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 }
 .talk-title{font-size:calc(17px * var(--fs));font-weight:750;letter-spacing:-.02em;color:var(--ink)}
 .talk-sub{font-size:calc(13.5px * var(--fs));color:var(--muted-2);white-space:nowrap}
+.talk-head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.talk-sender-select{
+  appearance:none;-webkit-appearance:none;
+  font-family:inherit;font-size:calc(12.5px * var(--fs));font-weight:600;color:var(--muted);
+  background:#FFFDFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239A7E86' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+  border:1px solid var(--line-2);border-radius:999px;
+  padding:4px 24px 4px 11px;cursor:pointer;line-height:1.3;
+}
+.talk-sender-select:hover,.talk-sender-select:focus{border-color:var(--pink-3);color:var(--ink);outline:none}
 .talk-log{
   height:min(56vh,520px);min-height:240px;overflow-y:auto;overscroll-behavior:contain;
   padding:18px 18px 20px;display:flex;flex-direction:column;gap:11px;
@@ -4153,9 +4162,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function renderChat(el){
     var list = talkSorted();
     var senders = [{ key:'anna', label:'안대표' }].concat(MEMBERS.map(function(m){ return { key:m.key, label:m.name }; }));
-    var senderChips = senders.map(function(s){
-      return '<button type="button" class="quick-chip' + (chatSender === s.key ? ' is-on' : '') + '"' +
-        ' data-action="chat-sender" data-target="' + esc(s.key) + '" aria-pressed="' + (chatSender === s.key ? 'true' : 'false') + '">' + esc(s.label) + '</button>';
+    var senderOptions = senders.map(function(s){
+      return '<option value="' + esc(s.key) + '"' + (chatSender === s.key ? ' selected' : '') + '>보낸 사람: ' + esc(s.label) + '</option>';
     }).join('');
     var targets = [{ key:'all', label:'전체' }].concat(MEMBERS.map(function(m){ return { key:m.key, label:m.name }; }));
     var chips = targets.map(function(t){
@@ -4181,13 +4189,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
     var head = '<div class="talk-head">' +
       '<span class="talk-title">회의실 단톡방</span>' +
-      '<span class="talk-sub">' + (memberFilter ? esc(senderOf(memberFilter).name) + ' 님과 나눈 말' : '안대표 · AI 직원 8명') + '</span>' +
+      '<div class="talk-head-meta">' +
+        '<span class="talk-sub">' + (memberFilter ? esc(senderOf(memberFilter).name) + ' 님과 나눈 말' : '안대표 · AI 직원 8명') + '</span>' +
+        '<select id="chatSenderSelect" class="talk-sender-select" aria-label="보낸 사람">' + senderOptions + '</select>' +
+      '</div>' +
     '</div>';
 
     var bar = '<div class="talk-bar">' +
-      '<div class="assign-chips talk-chips" role="group" aria-label="보낸 사람">' +
-        '<span class="quick-label">보낸 사람</span>' + senderChips +
-      '</div>' +
       '<div class="assign-chips talk-chips" role="group" aria-label="받는 사람">' +
         '<span class="quick-label">받는 사람</span>' + chips +
       '</div>' +
