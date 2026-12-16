@@ -5597,6 +5597,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     renderAll: renderAll
   };
 
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.id === 'chatSenderSelect'){
+      setChatSender(t.value);
+    }
+  });
+
   init();
 })();
 </script>
