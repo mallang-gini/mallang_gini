@@ -326,7 +326,7 @@ a{color:inherit}
   font-size:calc(14px * var(--fs));font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);
   padding-left:2px;
 }
-.org-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.org-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .member{
   appearance:none;text-align:left;cursor:pointer;
   background:var(--surface-soft);border:1px solid #F0E3E7;border-radius:18px;
@@ -350,6 +350,8 @@ a{color:inherit}
 .tint-rose{background:var(--pink-soft);color:#9E5470}
 .tint-sand{background:#F5F0E5;color:#7D6A4A}
 .tint-slate{background:#F1EDEF;color:#5C4A52}
+.tint-teal{background:#E6F4F4;color:#276B6B}
+.tint-peach{background:#FBEFE6;color:#9A5B32}
 .member-chip{
   font-size:calc(14px * var(--fs));font-weight:700;color:var(--muted);background:#F6EFF2;
   border-radius:7px;padding:4px 10px;letter-spacing:-.01em;white-space:nowrap;
@@ -764,12 +766,16 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .msg.sender-yeti .msg-bubble{background:#F4F0FE;border-color:#DDD0FA}
 .msg.sender-cheonsa .msg-bubble{background:#F7EFE4;border-color:#E2D3BE}
 .msg.sender-bbobo .msg-bubble{background:#FFFEFA;border-color:#E7E1D6}
+.msg.sender-chok .msg-bubble{background:#EAF6F6;border-color:#BEE2E2}
+.msg.sender-bamtori .msg-bubble{background:#FEF3EB;border-color:#F5D4BC}
 .msg.sender-toto .msg-who{color:#257A58}
 .msg.sender-sarang .msg-who{color:#B84B36}
 .msg.sender-gureumi .msg-who{color:#2A65A3}
 .msg.sender-yeti .msg-who{color:#6649A8}
 .msg.sender-cheonsa .msg-who{color:#846542}
 .msg.sender-bbobo .msg-who{color:#7A7166}
+.msg.sender-chok .msg-who{color:#276B6B}
+.msg.sender-bamtori .msg-who{color:#9A5B32}
 .bubble-tag{
   display:inline-block;font-size:calc(12.5px * var(--fs));font-weight:750;line-height:1.55;
   color:var(--pink-ink);background:var(--pink-mist);border:1px solid #EFD9E1;border-radius:999px;
@@ -1674,7 +1680,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     { key:'toto',    name:'토토',   title:'토이사', role:'총괄', group:'exec',  tint:'mint',   aliases:['토토님','토이사님'] },
     { key:'sarang',  name:'사랑',   title:'사비서', role:'비서', group:'exec',  tint:'sky',    aliases:['사랑이','사비서님'] },
     { key:'gureumi', name:'구름이', title:'구실장', role:'실장', group:'exec',  tint:'violet', aliases:['구름','구실장님'] },
-    { key:'yeti',    name:'예티',   title:'예부장', role:'부장', group:'staff', tint:'amber',  aliases:['예부장님'] },
+    { key:'yeti',    name:'예티',   title:'예부장', role:'부장', group:'exec',  tint:'amber',  aliases:['예부장님'] },
+    { key:'chok',    name:'촉이',   title:'촉과장', role:'과장', group:'staff', tint:'teal',   aliases:['인스팅트','촉과장님'] },
+    { key:'bamtori', name:'밤토리', title:'밤대리', role:'대리', group:'staff', tint:'peach',  aliases:['큐','토리','밤대리님'] },
     { key:'cheonsa', name:'천사',   title:'천대리', role:'대리', group:'staff', tint:'rose',   aliases:['예티2','천대리님'] },
     { key:'bbobo',   name:'뽀뽀',   title:'뽀사원', role:'사원', group:'staff', tint:'sand',   aliases:['뽀사원님'] }
   ];
@@ -1803,6 +1811,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var batchDraft = '';
   var batchImageDraft = '';           // 지시사항 첨부 사진 dataUrl
   var chatImageDraft = '';            // 회의실 첨부 사진 dataUrl
+  var chatSender = 'anna';            // 단톡방 보낸 사람: anna | 멤버 키
   var chatTarget = 'all';             // 단톡방 받는 사람: all | anna | 멤버 키
   var orgOpen = null;                 // 조직도: null=아직 안 누름(폰·PC 모두 접힘) | true=펼침 | false=접힘
   var chatDraft = '';
@@ -2411,7 +2420,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<div><h2><span class="org-title-full">말랑기니 컴퍼니 조직도</span><span class="org-title-short">말랑기니 컴퍼니</span></h2></div>' +
         (memberFilter ? '<span class="org-hint">' + esc(memberOf(memberFilter).name) + ' 담당만 보는 중</span>' : '') +
         '<button type="button" class="org-toggle" data-action="org-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="orgBody">' +
-          '<span class="org-toggle-who">AI 직원 6명</span>' +
+          '<span class="org-toggle-who">AI 직원 8명</span>' +
           '<span class="org-toggle-dot" aria-hidden="true">·</span>' +
           '<span class="org-toggle-act">' + (open ? '조직도 접기' : '조직도 보기') + '</span>' +
         '</button>' +
@@ -4143,6 +4152,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
   function renderChat(el){
     var list = talkSorted();
+    var senders = [{ key:'anna', label:'안대표' }].concat(MEMBERS.map(function(m){ return { key:m.key, label:m.name }; }));
+    var senderChips = senders.map(function(s){
+      return '<button type="button" class="quick-chip' + (chatSender === s.key ? ' is-on' : '') + '"' +
+        ' data-action="chat-sender" data-target="' + esc(s.key) + '" aria-pressed="' + (chatSender === s.key ? 'true' : 'false') + '">' + esc(s.label) + '</button>';
+    }).join('');
     var targets = [{ key:'all', label:'전체' }].concat(MEMBERS.map(function(m){ return { key:m.key, label:m.name }; }));
     var chips = targets.map(function(t){
       return '<button type="button" class="quick-chip' + (chatTarget === t.key ? ' is-on' : '') + '"' +
@@ -4167,10 +4181,13 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 
     var head = '<div class="talk-head">' +
       '<span class="talk-title">회의실 단톡방</span>' +
-      '<span class="talk-sub">' + (memberFilter ? esc(senderOf(memberFilter).name) + ' 님과 나눈 말' : '안대표 · AI 직원 6명') + '</span>' +
+      '<span class="talk-sub">' + (memberFilter ? esc(senderOf(memberFilter).name) + ' 님과 나눈 말' : '안대표 · AI 직원 8명') + '</span>' +
     '</div>';
 
     var bar = '<div class="talk-bar">' +
+      '<div class="assign-chips talk-chips" role="group" aria-label="보낸 사람">' +
+        '<span class="quick-label">보낸 사람</span>' + senderChips +
+      '</div>' +
       '<div class="assign-chips talk-chips" role="group" aria-label="받는 사람">' +
         '<span class="quick-label">받는 사람</span>' + chips +
       '</div>' +
@@ -4653,7 +4670,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var created = normalizeChat({
         id: uid('ch'),
         date: nowISO(),
-        sender: 'anna',
+        sender: chatSender || 'anna',
         kind: 'chat',
         target: chatTarget,
         message: text,
@@ -4712,6 +4729,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return true;
   }
 
+  function setChatSender(k){ chatSender = k || "anna"; renderPanel(); }
   function setChatTarget(next){
     var keepFocus = !!(document.activeElement && document.activeElement.id === 'chatInput');
     chatTarget = (next === 'all' || next === 'anna' || isMember(next)) ? next : 'all';
@@ -5299,6 +5317,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'stat-jump': jumpToStat(el.getAttribute('data-target')); break;
       case 'org-toggle': toggleOrg(); break;
       case 'msg-open': toggleMsgOpen(el); break;
+      case 'chat-sender': setChatSender(el.getAttribute('data-target')); break;
       case 'chat-target': setChatTarget(el.getAttribute('data-target')); break;
       case 'chat-send': sendChat(); break;
       case 'chat-delete': deleteChat(id); break;
