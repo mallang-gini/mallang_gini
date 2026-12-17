@@ -1796,6 +1796,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(!d) return '';
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
   }
+  function todayKey(){
+    return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  }
   function todayLabel(){
     var d = new Date();
     var days = ['일', '월', '화', '수', '목', '금', '토'];
