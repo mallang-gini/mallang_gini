@@ -1544,6 +1544,28 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
+
+/* ============ reports (작업로그) ============ */
+@media (max-width:720px){
+  .tabs .tab:nth-child(5){grid-column:1/-1}
+}
+.report-wrap{display:flex;flex-direction:column;gap:14px}
+.report-compose{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px}
+.report-compose-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.report-compose-row .talk-sender-select{min-height:38px}
+.report-input{flex:1 1 180px;min-height:38px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:calc(14.5px * var(--fs));color:var(--ink);background:var(--bg)}
+.report-textarea{width:100%;min-height:62px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:calc(14.5px * var(--fs));color:var(--ink);background:var(--bg);resize:vertical}
+.report-list{display:flex;flex-direction:column;gap:10px}
+.report-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:6px}
+.report-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.report-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:calc(13.5px * var(--fs));color:var(--muted)}
+.report-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:calc(12.5px * var(--fs));font-weight:700}
+.report-badge.is-done{background:var(--mint-soft);color:var(--mint-ink)}
+.report-badge.is-partial{background:#FFF6DF;color:#8A5A00}
+.report-badge.is-failed{background:#FDECEC;color:#A12626}
+.report-task{font-size:calc(16px * var(--fs));font-weight:700;color:var(--ink)}
+.report-result{font-size:calc(14.5px * var(--fs));color:var(--ink);line-height:1.55;white-space:pre-wrap;word-break:break-word}
+
 </style>
 </head>
 <body>
@@ -2467,7 +2489,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       { key:'approvals', label:'결재함', count: scoped.approvals },
       { key:'todos', label:'오늘 할 일', count: scoped.todos },
       { key:'instructions', label:'지시사항', count: scoped.instructions },
-      { key:'chat', label:'회의실', count: null }
+      { key:'chat', label:'회의실', count: null },
+      { key:'reports', label:'작업로그', count: null }
     ];
     el.innerHTML = items.map(function(it){
       return '<button type="button" class="tab" role="tab" data-action="tab" data-tab="' + it.key + '"' +
@@ -2535,6 +2558,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(tab === 'approvals') renderApprovals(el);
     else if(tab === 'todos') renderTodos(el);
     else if(tab === 'chat') renderChat(el);
+    else if(tab === 'reports') renderReports(el);
     else renderInstructions(el);
     if(el.innerHTML.indexOf('class="notice"') < 0){
       var noticeHtml = sampleNotice();
@@ -4215,6 +4239,63 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
 
   /* 한 말풍선: AI 직원 = 왼쪽 흰/크림 · 안대표 = 오른쪽 연분홍 */
+  function renderReports(el){
+    var agentDefault = memberFilter || 'chok';
+    var agentOptions = MEMBERS.map(function(m){
+      return '<option value="' + esc(m.key) + '"' + (agentDefault === m.key ? ' selected' : '') + '>작성자: ' + esc(m.name) + '</option>';
+    }).join('');
+    var statusOptions = [
+      { key:'done', label:'상태: 완료 (done)' },
+      { key:'partial', label:'상태: 일부 완료 (partial)' },
+      { key:'failed', label:'상태: 실패/중단 (failed)' }
+    ].map(function(st){
+      return '<option value="' + esc(st.key) + '">' + esc(st.label) + '</option>';
+    }).join('');
+
+    var compose = '<div class="report-compose" aria-label="작업로그 등록">' +
+      '<div class="report-compose-row">' +
+        '<select id="reportAgentSelect" class="talk-sender-select" aria-label="작성자">' + agentOptions + '</select>' +
+        '<select id="reportStatusSelect" class="talk-sender-select" aria-label="상태">' + statusOptions + '</select>' +
+      '</div>' +
+      '<div class="report-compose-row">' +
+        '<input id="reportTaskInput" class="report-input" type="text" placeholder="작업명 (예: 04:30 레뷰 1차 조사)" aria-label="작업명">' +
+        '<input id="reportTargetInput" class="report-input" type="text" placeholder="대상·건수 (예: 0건 / 5건)" aria-label="대상">' +
+      '</div>' +
+      '<textarea id="reportResultInput" class="report-textarea" placeholder="진행 결과, 제외 사유, 참고 메모를 적어 주세요" aria-label="결과"></textarea>' +
+      '<div class="report-compose-row" style="justify-content:flex-end">' +
+        '<button type="button" class="btn btn-primary" data-action="report-send">작업로그 등록</button>' +
+      '</div>' +
+    '</div>';
+
+    var list = (state.reports || []).slice();
+    if(memberFilter) list = list.filter(function(r){ return r.agent === memberFilter; });
+    list.sort(function(a, b){
+      return String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || ''));
+    });
+
+    var cards = list.length ? list.map(function(r){
+      var m = memberOf(r.agent);
+      var st = r.status === 'failed' ? 'is-failed' : (r.status === 'partial' ? 'is-partial' : 'is-done');
+      var stLabel = r.status === 'failed' ? '실패' : (r.status === 'partial' ? '일부' : '완료');
+      var timeStr = r.updatedAt ? fmtInsDateTime(r.updatedAt) : (r.date || '');
+      return '<article class="report-card">' +
+        '<div class="report-card-head">' +
+          '<div class="report-meta">' +
+            '<span class="badge">' + esc(m.name) + ' · ' + esc(m.title) + '</span>' +
+            '<span class="report-badge ' + st + '">' + esc(stLabel) + '</span>' +
+            (r.target ? '<span>· ' + esc(r.target) + '</span>' : '') +
+            (timeStr ? '<span>· ' + esc(timeStr) + '</span>' : '') +
+          '</div>' +
+          '<button type="button" class="msg-del" data-action="report-delete" data-id="' + esc(r.id) + '" aria-label="삭제">×</button>' +
+        '</div>' +
+        '<div class="report-task">' + esc(r.task) + '</div>' +
+        (r.result ? '<div class="report-result">' + esc(r.result) + '</div>' : '') +
+      '</article>';
+    }).join('') : '<div class="talk-empty"><strong>등록된 작업로그가 없어요</strong><p>위 칸에서 작업 결과를 바로 올릴 수 있어요.</p></div>';
+
+    el.innerHTML = '<section class="report-wrap" aria-label="작업로그">' + compose + '<div class="report-list">' + cards + '</div></section>';
+  }
+
   function talkBubble(c, showWho){
     var mine = c.sender === 'anna';
     var who = senderOf(c.sender);
@@ -4711,6 +4792,39 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return true;
   }
 
+  function addReport(){
+    var agentEl = document.getElementById('reportAgentSelect');
+    var statusEl = document.getElementById('reportStatusSelect');
+    var taskEl = document.getElementById('reportTaskInput');
+    var targetEl = document.getElementById('reportTargetInput');
+    var resultEl = document.getElementById('reportResultInput');
+    var task = taskEl ? String(taskEl.value || '').trim() : '';
+    var result = resultEl ? String(resultEl.value || '').trim() : '';
+    if(!task && !result){ toast('작업명이나 결과를 적어 주세요'); return; }
+    var created = normalizeReport({
+      id: uid('rp'),
+      date: todayKey(),
+      agent: agentEl ? agentEl.value : (memberFilter || 'toto'),
+      task: task || '작업 보고',
+      status: statusEl ? statusEl.value : 'done',
+      target: targetEl ? String(targetEl.value || '').trim() : '',
+      result: result,
+      remaining: '',
+      updatedAt: nowISO()
+    });
+    state.reports.push(created);
+    touch();
+    saveItem('report', created);
+    renderAll();
+    toast('작업로그를 등록했어요');
+  }
+  function deleteReport(id){
+    state.reports = state.reports.filter(function(r){ return r.id !== id; });
+    touch();
+    removeItem('report', id);
+    renderAll();
+    toast('작업로그를 지웠어요');
+  }
   function deleteChat(id){
     var target = null;
     for(var i = 0; i < state.chat.length; i++){
@@ -5329,6 +5443,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       case 'chat-target': setChatTarget(el.getAttribute('data-target')); break;
       case 'chat-send': sendChat(); break;
       case 'chat-delete': deleteChat(id); break;
+      case 'report-send': addReport(); break;
+      case 'report-delete': deleteReport(id); break;
       case 'open-calendar': openCalendar(); break;
       case 'close-calendar': closeCalendar(); break;
       case 'cal-prev': calMove(-1); break;
