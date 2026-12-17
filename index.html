@@ -4864,7 +4864,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
      11. 탭 · 필터
      ========================================================= */
   function setTab(next){
-    if(['approvals', 'todos', 'instructions', 'chat'].indexOf(next) < 0) return;
+    if(['approvals', 'todos', 'instructions', 'chat', 'reports'].indexOf(next) < 0) return;
     if(next !== 'chat') chatMessage = null;
     tab = next;
     renderTabs(); renderPanel();
