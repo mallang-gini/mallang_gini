@@ -2426,7 +2426,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       statCard('pending', '결재 대기', String(pending), '건', approvalSubText(), null) +
       statCard('todos', '오늘 할 일', String(doneTodos), '/ ' + totalTodos + '건', totalTodos ? pct + '% 완료' : '오늘 등록된 할 일이 없어요', pct) +
       statCard('instructions', '지시사항', String(doneIns), '/ ' + totalIns + '건', totalIns ? insPct + '% 완료 (대기\u00A0' + openIns + '건)' : '내린 지시사항이 없어요', insPct) +
-      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + dot() : '') + '승인\u00A0' + approved + dot() + '반려\u00A0' + rejected, null);
+      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + dot() : '') + '승인\u00A0' + approved + dot() + '보류\u00A0' + held + dot() + '반려\u00A0' + rejected, null);
   }
 
   function memberCard(m){
@@ -3896,7 +3896,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<button type="button" class="btn" data-action="clear-approval-search">검색어 지우기</button></div>';
     }
     if(approvalFilter === 'done'){
-      return '<div class="empty"><strong>아직 처리한 결재가 없어요</strong><p>승인·반려한 결재는 여기에 남아서 언제든 다시 볼 수 있어요.</p></div>';
+      return '<div class="empty"><strong>아직 처리한 결재가 없어요</strong><p>승인·보류·반려한 결재는 여기에 남아서 언제든 다시 볼 수 있어요.</p></div>';
     }
     if(memberFilter){
       return '<div class="empty"><strong>' + esc(memberOf(memberFilter).name) + ' 님이 올린 결재가 없어요</strong>' +
@@ -3960,7 +3960,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var chips = isCul ? ['거리 멈', '일정 안 맞음', '관심 없음', '매뉴얼 반영', '영구 제외'] : MEMO_CHIPS;
       var showDirect = (a.category === '결재 사항' && !isCul);
       body = '<div class="memo">' +
-          '<label class="memo-label" for="memo-' + esc(a.id) + '">메모 <span class="req">반려할 때는 필수</span></label>' +
+          '<label class="memo-label" for="memo-' + esc(a.id) + '">메모 <span class="req">보류·반려할 때는 필수</span></label>' +
           (a.category !== '결재 사항' ? '' : '<div class="quick" role="group" aria-label="빠른 사유" style="margin-bottom:10px">' +
             '<span class="quick-label">빠른 사유</span>' +
             chips.map(function(c){
@@ -3974,6 +3974,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<div class="a-actions' + (showDirect ? ' a-actions-4' : '') + '">' +
           (showDirect ? '<button type="button" class="btn btn-direct" data-action="direct" data-id="' + esc(a.id) + '">' + ICON.check + '직접 승인</button>' : '') +
           '<button type="button" class="btn btn-approve" data-action="approve" data-id="' + esc(a.id) + '">' + ICON.check + '승인</button>' +
+          '<button type="button" class="btn btn-hold" data-action="hold" data-id="' + esc(a.id) + '">' + ICON.pause + '보류</button>' +
           '<button type="button" class="btn btn-reject" data-action="reject" data-id="' + esc(a.id) + '">' + ICON.x + '반려</button>' +
         '</div>';
     }else{
