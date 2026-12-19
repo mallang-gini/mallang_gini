@@ -1830,12 +1830,17 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var approvalFilter = 'pending';     // pending | done
   var approvalSort = 'due';           // due(마감 임박순) | new(최신순)
   var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항
-  var approvalKindFilter = 'all';     // all | trial | culture (결재 사항 내부 필터)
+  var approvalKindFilter = 'all';     // all | trial | gift | culture (결재 사항 내부 필터)
   var approvalKindMenuOpen = false;
   function isCultureApproval(a){
     if(!a) return false;
     if(a.subCategory === 'culture') return true;
     return /^\[(공연|전시|상영|행사|공연·전시)/.test(String(a.title || ''));
+  }
+  function isGiftApproval(a){
+    if(!a) return false;
+    if(a.subCategory === 'gift' || a.subCategory === 'event') return true;
+    return /^\[(경품|이벤트|무료\s*경품|경품·이벤트)/.test(String(a.title || ''));
   }
   var approvalQuery = '';             // 결재함 > 요청 사항 검색어 (Enter 로 적용된 값)
   var approvalDraft = '';             // 검색 입력칸에 타이핑 중인 값 (아직 검색에 적용되지 않음)
@@ -3716,7 +3721,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       show = show.filter(function(a){ return a.category === categoryFilter; });
     }
     if(categoryFilter === '결재 사항' && approvalKindFilter !== 'all'){
-      show = show.filter(function(a){ return approvalKindFilter === 'culture' ? isCultureApproval(a) : !isCultureApproval(a); });
+      show = show.filter(function(a){
+        if(approvalKindFilter === 'culture') return isCultureApproval(a);
+        if(approvalKindFilter === 'gift') return isGiftApproval(a);
+        return !isCultureApproval(a) && !isGiftApproval(a);
+      });
     }
     if(q){
       show = show.filter(function(a){ return approvalMatches(a, q); });
@@ -3764,15 +3773,17 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         return (approvalFilter === 'pending' ? a.status === 'pending' : a.status !== 'pending') && a.category === '결재 사항';
       });
       var culCnt = catBase.filter(isCultureApproval).length;
-      var triCnt = catBase.length - culCnt;
+      var giftCnt = catBase.filter(isGiftApproval).length;
+      var triCnt = catBase.length - culCnt - giftCnt;
       var kindBtns = [
         ['all', '전체', catBase.length],
         ['trial', '체험단', triCnt],
+        ['gift', '경품·이벤트', giftCnt],
         ['culture', '영화·공연', culCnt]
       ];
-      var activeKindLabel = approvalKindFilter === 'trial' ? '체험단' : (approvalKindFilter === 'culture' ? '영화·공연' : '');
+      var activeKindLabel = approvalKindFilter === 'trial' ? '체험단' : (approvalKindFilter === 'gift' ? '경품·이벤트' : (approvalKindFilter === 'culture' ? '영화·공연' : ''));
       subFilterChips = '<div class="a-kind-wrap' + (approvalKindMenuOpen ? ' is-open' : '') + '">' +
-        '<button type="button" class="a-kind-btn' + (approvalKindFilter !== 'all' ? ' is-on' : '') + '" data-action="toggle-kind-menu" aria-haspopup="true" aria-expanded="' + (approvalKindMenuOpen ? 'true' : 'false') + '" aria-label="결재 사항 세부 필터" title="세부 필터 (전체 · 체험단 · 영화·공연)">' +
+        '<button type="button" class="a-kind-btn' + (approvalKindFilter !== 'all' ? ' is-on' : '') + '" data-action="toggle-kind-menu" aria-haspopup="true" aria-expanded="' + (approvalKindMenuOpen ? 'true' : 'false') + '" aria-label="결재 사항 세부 필터" title="세부 필터 (전체 · 체험단 · 경품·이벤트 · 영화·공연)">' +
           ICON.filter + (activeKindLabel ? '<span>' + esc(activeKindLabel) + '</span>' : '') +
         '</button>' +
         '<div class="a-kind-menu" role="menu" aria-label="결재 사항 세부 필터">' +
@@ -4923,7 +4934,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     renderPanel();
   }
   function setApprovalKind(next){
-    approvalKindFilter = (next === 'trial' || next === 'culture') ? next : 'all';
+    approvalKindFilter = (next === 'trial' || next === 'gift' || next === 'culture') ? next : 'all';
     approvalKindMenuOpen = false;
     renderPanel();
   }
