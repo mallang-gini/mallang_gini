@@ -4229,7 +4229,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var head = '<div class="talk-head">' +
       '<span class="talk-title">회의실 단톡방</span>' +
       '<div class="talk-head-meta">' +
-        '<span class="talk-sub">' + (memberFilter ? esc(senderOf(memberFilter).name) + ' 님과 나눈 말' : '안대표 · AI 직원 7명') + '</span>' +
+        (memberFilter ? '<span class="talk-sub">' + esc(senderOf(memberFilter).name) + ' 님과 나눈 말</span>' : '') +
         '<select id="chatSenderSelect" class="talk-sender-select" aria-label="보낸 사람">' + senderOptions + '</select>' +
       '</div>' +
     '</div>';
