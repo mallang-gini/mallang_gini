@@ -2426,7 +2426,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       statCard('pending', '결재 대기', String(pending), '건', approvalSubText(), null) +
       statCard('todos', '오늘 할 일', String(doneTodos), '/ ' + totalTodos + '건', totalTodos ? pct + '% 완료' : '오늘 등록된 할 일이 없어요', pct) +
       statCard('instructions', '지시사항', String(doneIns), '/ ' + totalIns + '건', totalIns ? insPct + '% 완료 (대기\u00A0' + openIns + '건)' : '내린 지시사항이 없어요', insPct) +
-      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + dot() : '') + '승인\u00A0' + approved + dot() + '보류\u00A0' + held + dot() + '반려\u00A0' + rejected, null);
+      statCard('done', '처리한 결재', String(done.length), '건', (direct ? '직접\u00A0' + direct + dot() : '') + '승인\u00A0' + approved + dot() + '반려\u00A0' + rejected, null);
   }
 
   function memberCard(m){
