@@ -1117,7 +1117,31 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   }
   .cal-dots,.cal-more-dot{display:none}
   .cal-labels{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
-  .cal-ev-chip{
+  .cal-grid-wrap{position:relative}
+.cal-span-layer{display:none}
+@media (min-width:721px){
+  .cal-span-layer{display:block;position:absolute;inset:0;pointer-events:none;z-index:2}
+  .cal-span-bar{
+    position:absolute;pointer-events:auto;cursor:pointer;border:0;
+    height:18px;border-radius:6px;padding:0 7px;
+    display:flex;align-items:center;gap:4px;overflow:hidden;
+    white-space:nowrap;text-overflow:ellipsis;
+    font-family:var(--font);font-size:calc(11px * var(--fs));font-weight:700;line-height:1;
+    background:rgba(200,109,138,.18);color:var(--pink-ink);
+    box-shadow:inset 0 0 0 1px rgba(200,109,138,.28);
+    transition:filter .14s,transform .12s;
+  }
+  .cal-span-bar:hover{filter:brightness(.96);transform:translateY(-0.5px)}
+  .cal-span-bar.is-culture{
+    background:rgba(124,104,196,.16);color:#4B3A8F;
+    box-shadow:inset 0 0 0 1px rgba(124,104,196,.28);
+  }
+  .cal-span-bar.is-done{opacity:.55;text-decoration:line-through}
+  .cal-span-bar.is-cont-l{border-top-left-radius:2px;border-bottom-left-radius:2px}
+  .cal-span-bar.is-cont-r{border-top-right-radius:2px;border-bottom-right-radius:2px}
+  .cal-span-bar-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.cal-ev-chip{
     display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     font-size:calc(11.5px * var(--fs));font-weight:600;line-height:1.25;
     padding:1.5px 5px;border-radius:4px;text-align:left;
@@ -2743,6 +2767,83 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     renderCalendar();
   }
 
+  function calBaseTitle(t){
+    return String(t || '').trim()
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .replace(/\s*\d+\s*(일차|회차)\s*$/, '')
+      .trim();
+  }
+  function calBuildSpans(map, y, m, days, startDow, showPersonalEv, showCultureEv){
+    var groups = {};
+    var i, key;
+    for(i = 1; i <= days; i++){
+      key = isoOf(y, m, i);
+      var data = map[key];
+      if(!data || !data.events) continue;
+      data.events.forEach(function(ev){
+        var cul = isCultureEvent(ev);
+        if(cul ? !showCultureEv : !showPersonalEv) return;
+        var bt = calBaseTitle(ev.title);
+        if(!bt || bt === '생리 중') return;
+        if(!groups[bt]) groups[bt] = { base:bt, cul:cul, doneAll:true, days:{}, ids:{} };
+        groups[bt].days[i] = true;
+        groups[bt].ids[ev.id] = true;
+        if(!ev.done) groups[bt].doneAll = false;
+      });
+    }
+    var spans = [];
+    Object.keys(groups).forEach(function(bt){
+      var g = groups[bt];
+      var ds = Object.keys(g.days).map(Number).sort(function(a,b){ return a-b; });
+      if(ds.length < 2) return;
+      var runStart = ds[0], runPrev = ds[0];
+      for(var idx = 1; idx <= ds.length; idx++){
+        var d = ds[idx];
+        if(d === runPrev + 1){ runPrev = d; continue; }
+        if(runPrev > runStart){
+          spans.push({ base:g.base, cul:g.cul, done:g.doneAll, startDay:runStart, endDay:runPrev, ids:g.ids });
+        }
+        runStart = d; runPrev = d;
+      }
+    });
+    spans.sort(function(a,b){ return a.startDay - b.startDay || (b.endDay - b.startDay) - (a.endDay - a.startDay); });
+    // Break into week segments and assign vertical lanes per week
+    var segs = [];
+    var weekLanes = {};
+    var hiddenEventKeys = {};
+    spans.forEach(function(sp){
+      Object.keys(sp.ids).forEach(function(id){
+        for(var dd = sp.startDay; dd <= sp.endDay; dd++) hiddenEventKeys[dd + '|' + id] = true;
+      });
+      var dCur = sp.startDay;
+      while(dCur <= sp.endDay){
+        var cellIdx = startDow + dCur - 1;
+        var row = Math.floor(cellIdx / 7);
+        var colStart = cellIdx % 7;
+        var weekEndDay = Math.min(sp.endDay, dCur + (6 - colStart));
+        var colEnd = colStart + (weekEndDay - dCur);
+        if(!weekLanes[row]) weekLanes[row] = [];
+        var lane = 0;
+        while(true){
+          var occupied = weekLanes[row][lane] || [];
+          var clash = occupied.some(function(r){ return !(colEnd < r[0] || colStart > r[1]); });
+          if(!clash) break;
+          lane++;
+        }
+        if(!weekLanes[row][lane]) weekLanes[row][lane] = [];
+        weekLanes[row][lane].push([colStart, colEnd]);
+        segs.push({
+          row: row, colStart: colStart, colEnd: colEnd, lane: lane,
+          title: sp.base + (sp.startDay < sp.endDay ? '  ' + m + '/' + sp.startDay + '~' + m + '/' + sp.endDay : ''),
+          cul: sp.cul, done: sp.done,
+          contL: dCur > sp.startDay, contR: weekEndDay < sp.endDay,
+          jumpDay: isoOf(y, m, dCur)
+        });
+        dCur = weekEndDay + 1;
+      }
+    });
+    return { segs: segs, hiddenEventKeys: hiddenEventKeys, weekLanes: weekLanes };
+  }
   function renderCalendar(){
     var body = document.getElementById('calBody');
     if(!body) return;
@@ -2760,7 +2861,11 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var i;
     for(i = 0; i < startDow; i++) cells.push('<span class="cal-day is-blank" aria-hidden="true"></span>');
     var isDiet = calFilter === 'diet';
+    var isPcCal = window.innerWidth > 720;
     var wmap = isDiet ? dietByDate() : {};
+    var showPersonalEvG = (calFilter === 'all' || calFilter === 'ev');
+    var showCultureEvG = (calFilter === 'all' || calFilter === 'culture');
+    var spanInfo = (!isDiet && isPcCal) ? calBuildSpans(map, y, m, days, startDow, showPersonalEvG, showCultureEvG) : { segs:[], hiddenEventKeys:{}, weekLanes:{} };
     for(i = 1; i <= days; i++){
       var key = isoOf(y, m, i);
       var dow = (startDow + i - 1) % 7;
@@ -2775,7 +2880,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var showCultureEv = (calFilter === 'all' || calFilter === 'culture');
       var showDue = (calFilter === 'all' || calFilter === 'due');
       var visibleEvents = isDiet ? [] : data.events.filter(function(ev){
-        return isCultureEvent(ev) ? showCultureEv : showPersonalEv;
+        if(!(isCultureEvent(ev) ? showCultureEv : showPersonalEv)) return false;
+        if(isPcCal && spanInfo.hiddenEventKeys[i + '|' + ev.id]) return false;
+        return true;
       });
       var visibleApprovals = (!isDiet && showDue) ? data.approvals : [];
       var filteredTotal = isDiet ? total : (visibleEvents.length + visibleApprovals.length);
@@ -2827,19 +2934,34 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
                 : '') +
               '</span>' : '')
           : (dots ? '<span class="cal-dots">' + dots + '</span>' : '') +
-            (labels ? '<span class="cal-labels">' + labels + '</span>' : '') +
+            (function(){
+              var rowIdx = Math.floor((startDow + i - 1) / 7);
+              var laneSp = (isPcCal && !isDiet && spanInfo.weekLanes[rowIdx]) ? (spanInfo.weekLanes[rowIdx].length * 20) : 0;
+              var spStyle = laneSp ? ' style="padding-top:' + laneSp + 'px"' : '';
+              return (labels || laneSp) ? '<span class="cal-labels"' + spStyle + '>' + labels + '</span>' : '';
+            })() +
             (total > 4 ? '<span class="cal-more cal-more-dot">+' + (total - 4) + '</span>' : '') +
             (filteredTotal > 3 ? '<span class="cal-more-txt">+' + (filteredTotal - 2) + '건</span>' : '')) +
       '</button>');
     }
     while(cells.length % 7 !== 0) cells.push('<span class="cal-day is-blank" aria-hidden="true"></span>');
 
-    var isPcCal = window.innerWidth > 720;
+    var spanLayerHtml = '';
+    if(isPcCal && !isDiet && spanInfo.segs.length){
+      var rowStep = 98; // 94px row + 4px gap
+      spanLayerHtml = '<div class="cal-span-layer">' + spanInfo.segs.map(function(sg){
+        var leftPct = 'calc(' + (sg.colStart * 100 / 7).toFixed(4) + '% + 4px)';
+        var widthPct = 'calc(' + ((sg.colEnd - sg.colStart + 1) * 100 / 7).toFixed(4) + '% - 8px)';
+        var topPx = (sg.row * rowStep + 26 + sg.lane * 20) + 'px';
+        var cls = 'cal-span-bar' + (sg.cul ? ' is-culture' : '') + (sg.done ? ' is-done' : '') + (sg.contL ? ' is-cont-l' : '') + (sg.contR ? ' is-cont-r' : '');
+        return '<button type="button" class="' + cls + '" data-action="cal-select" data-day="' + sg.jumpDay + '" style="left:' + leftPct + ';width:' + widthPct + ';top:' + topPx + '" title="' + esc(sg.title) + '"><span class="cal-span-bar-txt">' + esc(sg.title) + '</span></button>';
+      }).join('') + '</div>';
+    }
     body.innerHTML =
       '<div class="cal-dow">' + CAL_DOW.map(function(d, idx){
         return '<span class="' + (idx === 0 ? 'is-sun' : idx === 6 ? 'is-sat' : '') + '">' + d + '</span>';
       }).join('') + '</div>' +
-      '<div class="cal-grid">' + cells.join('') + '</div>' +
+      '<div class="cal-grid-wrap"><div class="cal-grid">' + cells.join('') + '</div>' + spanLayerHtml + '</div>' +
       '<div class="cal-legend" role="group" aria-label="달력 일정 모아보기">' +
         '<button type="button" class="cal-filter' + (calFilter === 'all' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="all">전체</button>' +
         '<button type="button" class="cal-filter' + (calFilter === 'ev' ? ' is-on' : '') + '" data-action="cal-filter" data-filter="ev"><span class="cal-dot is-ev"></span><span>내 일정</span></button>' +
