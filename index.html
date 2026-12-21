@@ -1132,10 +1132,12 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     transition:filter .14s,transform .12s;
   }
   .cal-span-bar:hover{filter:brightness(.96);transform:translateY(-0.5px)}
-  .cal-span-bar.is-culture{
-    background:rgba(124,104,196,.16);color:#4B3A8F;
-    box-shadow:inset 0 0 0 1px rgba(124,104,196,.28);
-  }
+  .cal-span-bar.is-c0{background:#FDE4EC;color:#9B3D60;box-shadow:inset 0 0 0 1px #F3BFD0}
+  .cal-span-bar.is-c1{background:#ECE6FA;color:#52408F;box-shadow:inset 0 0 0 1px #CFC2F2}
+  .cal-span-bar.is-c2{background:#DCF5EE;color:#1E6B59;box-shadow:inset 0 0 0 1px #AEDFD1}
+  .cal-span-bar.is-c3{background:#FFEBD9;color:#9C4F1F;box-shadow:inset 0 0 0 1px #F5C9A3}
+  .cal-span-bar.is-c4{background:#DFEFFB;color:#235E8A;box-shadow:inset 0 0 0 1px #B3D4EE}
+  .cal-span-bar.is-c5{background:#F9F3D2;color:#7A6216;box-shadow:inset 0 0 0 1px #E6DA97}
   .cal-span-bar.is-done{opacity:.55;text-decoration:line-through}
   .cal-span-bar.is-cont-l{border-top-left-radius:2px;border-bottom-left-radius:2px}
   .cal-span-bar.is-cont-r{border-top-right-radius:2px;border-bottom-right-radius:2px}
@@ -2811,7 +2813,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var segs = [];
     var weekLanes = {};
     var hiddenEventKeys = {};
-    spans.forEach(function(sp){
+    spans.forEach(function(sp, spIdx){
       Object.keys(sp.ids).forEach(function(id){
         for(var dd = sp.startDay; dd <= sp.endDay; dd++) hiddenEventKeys[dd + '|' + id] = true;
       });
@@ -2835,7 +2837,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         segs.push({
           row: row, colStart: colStart, colEnd: colEnd, lane: lane,
           title: sp.base + (sp.startDay < sp.endDay ? '  ' + m + '/' + sp.startDay + '~' + m + '/' + sp.endDay : ''),
-          cul: sp.cul, done: sp.done,
+          cul: sp.cul, done: sp.done, cidx: spIdx % 6,
           contL: dCur > sp.startDay, contR: weekEndDay < sp.endDay,
           jumpDay: isoOf(y, m, dCur)
         });
@@ -2963,7 +2965,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         var leftPct = 'calc(' + (sg.colStart * 100 / 7).toFixed(4) + '% + 4px)';
         var widthPct = 'calc(' + ((sg.colEnd - sg.colStart + 1) * 100 / 7).toFixed(4) + '% - 8px)';
         var topPx = (sg.row * rowStep + 26 + sg.lane * 20) + 'px';
-        var cls = 'cal-span-bar' + (sg.cul ? ' is-culture' : '') + (sg.done ? ' is-done' : '') + (sg.contL ? ' is-cont-l' : '') + (sg.contR ? ' is-cont-r' : '');
+        var cls = 'cal-span-bar is-c' + sg.cidx + (sg.done ? ' is-done' : '') + (sg.contL ? ' is-cont-l' : '') + (sg.contR ? ' is-cont-r' : '');
         return '<button type="button" class="' + cls + '" data-action="cal-select" data-day="' + sg.jumpDay + '" style="left:' + leftPct + ';width:' + widthPct + ';top:' + topPx + '" title="' + esc(sg.title) + '"><span class="cal-span-bar-txt">' + esc(sg.title) + '</span></button>';
       }).join('') + '</div>';
     }
