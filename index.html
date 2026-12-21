@@ -2935,8 +2935,18 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
               '</span>' : '')
           : (dots ? '<span class="cal-dots">' + dots + '</span>' : '') +
             (function(){
-              var rowIdx = Math.floor((startDow + i - 1) / 7);
-              var laneSp = (isPcCal && !isDiet && spanInfo.weekLanes[rowIdx]) ? (spanInfo.weekLanes[rowIdx].length * 20) : 0;
+              var cellIdx = startDow + i - 1;
+              var rowIdx = Math.floor(cellIdx / 7);
+              var colIdx = cellIdx % 7;
+              var maxLane = -1;
+              if(isPcCal && !isDiet && spanInfo.segs.length){
+                spanInfo.segs.forEach(function(sg){
+                  if(sg.row === rowIdx && colIdx >= sg.colStart && colIdx <= sg.colEnd && sg.lane > maxLane){
+                    maxLane = sg.lane;
+                  }
+                });
+              }
+              var laneSp = maxLane >= 0 ? ((maxLane + 1) * 20) : 0;
               var spStyle = laneSp ? ' style="padding-top:' + laneSp + 'px"' : '';
               return (labels || laneSp) ? '<span class="cal-labels"' + spStyle + '>' + labels + '</span>' : '';
             })() +
