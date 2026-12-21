@@ -1844,7 +1844,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   function isCultureApproval(a){
     if(!a) return false;
     if(a.subCategory === 'culture') return true;
-    return /^\[(공연|전시|상영|행사|공연·전시)/.test(String(a.title || ''));
+    return /^\[(무료\s*공연|공연|영화|전시|상영|행사|공연·전시|영화·공연)/.test(String(a.title || ''));
   }
   function isGiftApproval(a){
     if(!a) return false;
