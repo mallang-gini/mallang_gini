@@ -1748,9 +1748,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     { key:'yeti',    name:'예티',   title:'예부장', role:'부장', group:'exec',  tint:'amber',  aliases:['예부장님'] },
     { key:'bbobo',   name:'뽀뽀',   title:'뽀과장', role:'과장', group:'staff', tint:'sand',   aliases:['뽀과장님','뽀과장','뽀과장님'] },
     { key:'cheonsa', name:'천사',   title:'천대리', role:'대리', group:'staff', tint:'rose',   aliases:['예티2','천대리님'] },
-    { key:'ojeong',  name:'루아',   title:'루사원', role:'사원', group:'staff', tint:'slate',  aliases:['루아','런유어봇','오정','오사원','오정이','오사원님','루아님','루사원님'] },
-    { key:'koki',    name:'콕이',   title:'콕사원', role:'사원', group:'staff', tint:'sky',    aliases:['클릭','Click','클릭 사원','콕사원','콕이님','콕사원님'] },
-    { key:'chok',    name:'촉이',   title:'촉알바', role:'알바', group:'staff', tint:'gray',   aliases:['인스팅트','촉알바','촉인턴','촉사원님','촉과장'] }
+    { key:'chok',    name:'촉이',   title:'촉인턴', role:'인턴', group:'staff', tint:'gray',   aliases:['인스팅트','촉알바','촉인턴','촉인턴님','촉사원님','촉과장'] },
+    { key:'ojeong',  name:'루아',   title:'루알바', role:'알바', group:'staff', tint:'slate',  aliases:['루아','런유어봇','오정','오사원','오정이','오사원님','루아님','루사원님','루알바','루알바님'] },
+    { key:'koki',    name:'콕이',   title:'콕알바', role:'알바', group:'staff', tint:'sky',    aliases:['클릭','Click','클릭 사원','콕사원','콕이님','콕사원님','콕알바','콕알바님'] }
   ];
   var MEMBER_BY_KEY = {};
   MEMBERS.forEach(function(m){ MEMBER_BY_KEY[m.key] = m; });
@@ -2494,7 +2494,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<div><h2><span class="org-title-full">말랑기니 컴퍼니 조직도</span><span class="org-title-short">말랑기니 컴퍼니</span></h2></div>' +
         (memberFilter ? '<span class="org-hint">' + esc(memberOf(memberFilter).name) + ' 담당만 보는 중</span>' : '') +
         '<button type="button" class="org-toggle" data-action="org-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="orgBody">' +
-          '<span class="org-toggle-who">AI 직원 8명</span>' +
+          '<span class="org-toggle-who">AI 직원 9명</span>' +
           '<span class="org-toggle-dot" aria-hidden="true">·</span>' +
           '<span class="org-toggle-act">' + (open ? '조직도 접기' : '조직도 보기') + '</span>' +
         '</button>' +
