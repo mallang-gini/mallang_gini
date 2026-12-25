@@ -494,7 +494,7 @@ a{color:inherit}
 .search-empty strong,.search-empty p{word-break:keep-all;overflow-wrap:anywhere}
 /* 데스크톱에서는 묶음이 레이아웃에 관여하지 않아 예전 한 줄 배치 그대로 */
 .a-filters{display:contents}
-/* 폰: 순서는 [대기 중·처리 완료 · 마감 임박순·최신순] → [전체·보고·요청 사항·결재 사항] → [검색란] → 결재 카드.
+/* 폰: 순서는 [대기 중·처리 완료 · 마감 임박순·최신순] → [전체·보고·요청 사항·결재 사항·건의함] → [검색란] → 결재 카드.
    검색란은 분류 칩 줄 바로 아래에서 아래 결재 카드와 같은 폭(100%)을 꽉 채운다.
    두 정렬 줄은 inline-grid 묶음이라 어떤 폰 폭에서도 한 줄에 나란히 남는다. */
 @media (max-width:720px){
@@ -1764,8 +1764,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var CHAT_KINDS = ['chat', 'suggestion'];
 
   var STATUS_TEXT = { pending:'대기 중', direct:'직접 승인', approved:'승인됨', held:'보류', rejected:'반려' };
-  /* 결재함 구분 — 보고 · 요청 사항 · 결재 사항 3분류로 운영해요. */
-  var CATEGORIES = ['보고', '요청 사항', '결재 사항'];
+  /* 결재함 구분 — 보고 · 요청 사항 · 결재 사항 · 건의함 4분류로 운영해요. (건의함: 2026-12-25 부활) */
+  var CATEGORIES = ['보고', '요청 사항', '결재 사항', '건의함'];
 
   var ICON = {
     check:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 5"/></svg>',
@@ -1864,7 +1864,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var tab = 'approvals';              // approvals | todos | instructions
   var approvalFilter = 'pending';     // pending | done
   var approvalSort = 'due';           // due(마감 임박순) | new(최신순)
-  var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항
+  var categoryFilter = 'all';         // all | 보고 | 요청 사항 | 결재 사항 | 건의함
   var approvalKindFilter = 'all';     // all | trial | gift | culture (결재 사항 내부 필터)
   var approvalKindMenuOpen = false;
   function isCultureApproval(a){
@@ -2021,9 +2021,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         return { label:String((f && f.label) || ''), value:String((f && f.value) || '') };
       });
     }
-    /* 구 'suggestion'/'건의' 별칭이 들어오면 '보고'로 정리해요. */
+    /* 구 'suggestion'/'건의' 별칭이 들어오면 부활한 '건의함'으로 정리해요. */
     var rawCat = String(a.category || '').trim();
-    if(rawCat === 'suggestion' || rawCat === 'suggestion(건의)' || rawCat === '건의') rawCat = '보고';
+    if(rawCat === 'suggestion' || rawCat === 'suggestion(건의)' || rawCat === '건의' || rawCat === '건의사항') rawCat = '건의함';
     var status = ['pending', 'direct', 'approved', 'held', 'rejected'].indexOf(a.status) >= 0 ? a.status : 'pending';
     return {
       id: String(a.id || uid('ap')),
@@ -2232,7 +2232,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         },
         {
           id:'ap-261127-sarang-sug',
-          category:'건의',
+          category:'건의함',
           title:'[건의] 체험단 신청 기준을 하나로 맞춰 주세요',
           from:'sarang',
           date:'2026-11-27T09:45:00+09:00',
@@ -2250,7 +2250,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         },
         {
           id:'ap-261127-yeti-sug',
-          category:'건의',
+          category:'건의함',
           title:'[건의] 오늘 시간표 30분 앞당기기',
           from:'yeti',
           date:'2026-11-27T13:15:00+09:00',
@@ -2404,14 +2404,14 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     if(d) d.textContent = todayLabel();
   }
 
-  /* 결재 대기 카드의 서브문구 — 처리 전 결재를 종류별로 보여 줘요. 보고 → 요청 → 결재 순서. */
+  /* 결재 대기 카드의 서브문구 — 처리 전 결재를 종류별로 보여 줘요. 보고 → 요청 → 결재 → 건의 순서. */
   function approvalSubText(){
-    var count = { '보고':0, '요청 사항':0, '결재 사항':0 };
+    var count = { '보고':0, '요청 사항':0, '결재 사항':0, '건의함':0 };
     pendingApprovals().forEach(function(a){
       if(count[a.category] === undefined) count[a.category] = 0;
       count[a.category] += 1;
     });
-    return '보고\u00A0' + count['보고'] + dot() + '요청\u00A0' + count['요청 사항'] + dot() + '결재\u00A0' + count['결재 사항'];
+    return '보고\u00A0' + count['보고'] + dot() + '요청\u00A0' + count['요청 사항'] + dot() + '결재\u00A0' + count['결재 사항'] + dot() + '건의\u00A0' + count['건의함'];
   }
 
   /* 요약 카드 구분자 — 마크업으로 두어 PC에서만 `·` 앞뒤 간격을 넓힌다 */
@@ -4038,6 +4038,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '<p>다른 사람의 결재까지 보려면 전체 보기로 돌아가 주세요.</p>' +
         '<button type="button" class="btn" data-action="clear-member">전체 보기</button></div>';
     }
+    if(categoryFilter === '건의함'){
+      return '<div class="empty"><strong>건의함에 대기 중인 건이 없어요</strong><p>로그인 풀림·캡차/본인인증 도움·작업 환경 오류·업무 건의·아이디어가 올라오면 여기에 바로 표시돼요.</p></div>';
+    }
     return '<div class="empty"><strong>대표님, 지금은 결재할 게 없어요</strong><p>새 결재가 올라오면 이 자리에 바로 표시돼요.</p></div>';
   }
 
@@ -4045,7 +4048,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var a = a0;
     var m = memberOf(a.from);
     var isPending = a.status === 'pending';
-    var catClass = a.category === '보고' ? 'cat-report' : (a.category === '요청 사항' ? 'cat-request' : 'cat-approve');
+    var catClass = a.category === '보고' ? 'cat-report' : (a.category === '요청 사항' ? 'cat-request' : (a.category === '결재 사항' ? 'cat-approve' : 'cat-suggestion'));
     var posterUrl = safeUrl(a.image);
     var fields = (a.fields || []).filter(function(f){
       var lb = String(f.label || '').trim();
