@@ -461,7 +461,7 @@ function category(v) {
 }
 function chatStatus(v) {
   const s = str(v);
-  return ['open', 'adopted', 'passed'].indexOf(s) >= 0 ? s : 'open';
+  return ['open', 'adopted', 'passed', 'resolved'].indexOf(s) >= 0 ? s : 'open';
 }
 /** 일정 종류: personal(개인) · team(회사) · event(행사) — 기본 personal */
 function eventKind(v) {

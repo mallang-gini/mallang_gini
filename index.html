@@ -2091,7 +2091,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var target = String(c.target || '').trim();
     if(target !== 'all' && target !== 'anna' && !isMember(target)) target = 'all';
     var status = String(c.status || '').trim();
-    if(['open', 'adopted', 'passed'].indexOf(status) < 0) status = 'open';
+    if(['open', 'adopted', 'passed', 'resolved'].indexOf(status) < 0) status = 'open';
     return {
       id: String(c.id || uid('ch')),
       date: String(c.date || nowISO()),
