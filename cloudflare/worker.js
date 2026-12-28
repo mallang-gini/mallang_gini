@@ -22,7 +22,7 @@
  * 모든 응답(OPTIONS 포함)에 CORS 헤더가 붙습니다.
  */
 
-const SECRET_TOKEN = 'mallang2026';
+/* 보안 토큰은 공개 코드에 적지 않고 Cloudflare Worker Secret(env.SECRET_TOKEN)으로 관리합니다. */
 
 const TYPES = ['approvals', 'todos', 'instructions', 'reports', 'chat', 'events'];
 
@@ -95,7 +95,7 @@ async function handleGet(request, env) {
     });
   }
 
-  if (!tokenOk(token)) return unauthorized();
+  if (!tokenOk(token, env)) return unauthorized();
 
   if (action === 'ping') {
     const updatedAt = await env.MALLANG_DESK_KV.get('data:updatedAt');
@@ -126,7 +126,7 @@ async function handlePost(request, env) {
 
   const url = new URL(request.url);
   const token = payload && payload.token !== undefined ? payload.token : (url.searchParams.get('token') || '');
-  if (!tokenOk(token)) return unauthorized();
+  if (!tokenOk(token, env)) return unauthorized();
 
   const action = payload.action || 'upsert';
 
@@ -201,9 +201,10 @@ async function handlePost(request, env) {
 
 /* ============================ 보안 ============================ */
 
-function tokenOk(given) {
-  if (!SECRET_TOKEN) return true;
-  return String(given || '') === String(SECRET_TOKEN);
+function tokenOk(given, env) {
+  const expected = env && env.SECRET_TOKEN ? String(env.SECRET_TOKEN) : '';
+  if (!expected) return false;
+  return String(given || '') === expected;
 }
 function unauthorized() {
   return json({ ok: false, error: 'unauthorized', message: '보안 토큰이 맞지 않아요.' }, 403);

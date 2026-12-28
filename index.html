@@ -1720,10 +1720,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var FONT_KEY = 'mallang_gini_font_scale';
 
   /* 앱을 열 때 주소에 설정을 실어 보낼 수 있어요.
-     예) index.html?api=https://script.google.com/macros/s/.../exec&token=mallang2026
+     예) index.html?api=https://mallang-gini-api.mallang-gini.workers.dev&token=YOUR_TOKEN
      읽는 순서: 주소 쿼리 → 이 브라우저에 저장된 값 → 아래 기본값.
-     기본값을 직접 채워 두면 주소 없이 열어도 바로 시트에 붙습니다. */
-  var DEFAULT_CONFIG = { apiUrl: 'https://mallang-gini-api.mallang-gini.workers.dev', token: 'mallang2026' };
+     보안 토큰은 공개 코드에 두지 않고 처음 한 번 입력(또는 ?token= 링크)해 이 브라우저에 저장합니다. */
+  var DEFAULT_CONFIG = { apiUrl: 'https://mallang-gini-api.mallang-gini.workers.dev', token: '' };
 
   /* 예전 기본 서버(Google Apps Script). 이 주소가 저장돼 있는 브라우저는 새 Cloudflare 서버로 한 번만 넘긴다.
      사용자가 직접 넣은 다른 주소는 건드리지 않는다. */
@@ -1962,7 +1962,15 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       else { store.error = '주소의 api 값이 http(s) 주소가 아니에요.'; }
     }
     if(q.token !== undefined){ store.token = String(q.token).trim(); changed = true; }
-    if(changed) persistSettings();
+    if(changed){
+      persistSettings();
+      try{
+        if(q.token !== undefined && window.history && window.history.replaceState){
+          var cleanUrl = window.location.pathname + (window.location.hash || '');
+          window.history.replaceState(null, '', cleanUrl);
+        }
+      }catch(e){}
+    }
     return changed;
   }
 
@@ -5455,8 +5463,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       '<input id="sheetUrl" class="input" type="url" inputmode="url" autocomplete="off" spellcheck="false" data-draft="sheeturl" placeholder="https://mallang-gini-api.mallang-gini.workers.dev" value="' + esc(settingsUrlDraft || store.url || '') + '">' +
       '<p class="hint">예전 Apps Script 주소·<b>/exec</b> 주소도 그대로 쓸 수 있어요. (Worker 주소는 경로 없이 도메인만 넣으면 돼요)</p>' +
       '<label class="field-label" for="secretToken">보안 토큰</label>' +
-      '<input id="secretToken" class="input" type="text" autocomplete="off" spellcheck="false" data-draft="token" placeholder="mallang2026" value="' + esc(settingsTokenDraft || store.token || '') + '">' +
-      '<p class="hint">서버의 <b>SECRET_TOKEN</b> 과 같은 값이어야 해요. 비워 두면 서버가 토큰을 확인하지 않습니다.</p>' +
+      '<input id="secretToken" class="input" type="password" autocomplete="off" spellcheck="false" data-draft="token" placeholder="보안 토큰을 입력하세요" value="' + esc(settingsTokenDraft || store.token || '') + '">' +
+      '<p class="hint">Cloudflare 서버의 <b>SECRET_TOKEN</b> Secret 값과 같아야 해요. 한 번 저장하면 이 브라우저에 기억됩니다.</p>' +
       '<div class="modal-actions">' +
         '<button type="button" class="btn btn-primary" data-action="save-settings">테스트하고 연결</button>' +
         '<button type="button" class="btn" data-action="reload-sheet">서버에서 새로고침</button>' +
