@@ -1908,6 +1908,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   var writeQueue = [];                // 시트에 보낼 단건 작업(upsert/delete) 줄
   var writeBusy = false;
   var writeTries = 0;
+  var recentApprovalWrites = {};      // { [id]: { item, at } } 방금 저장한 결재 항목 30초 보호
   var lastSyncTry = 0;
   var toastTimer = null;
 
@@ -5151,7 +5152,16 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       }
 
       var d = data.data || {};
+      if(writeBusy || writeQueue.length) return false;   // 조회 중 새 저장이 시작됐으면 옛 응답으로 덮어쓰지 않는다
       var approvals = Array.isArray(d.approvals) ? d.approvals.map(normalizeApproval) : [];
+      var protectNow = Date.now();
+      Object.keys(recentApprovalWrites).forEach(function(id){
+        var entry = recentApprovalWrites[id];
+        if(!entry || (protectNow - entry.at) > 30000){ delete recentApprovalWrites[id]; return; }
+        var aIdx = approvals.findIndex(function(x){ return String(x.id) === id; });
+        if(aIdx >= 0) approvals[aIdx] = normalizeApproval(clone(entry.item));
+        else approvals.push(normalizeApproval(clone(entry.item)));
+      });
       var todos = Array.isArray(d.todos) ? d.todos.map(normalizeTodo) : [];
       var instructions = Array.isArray(d.instructions) ? d.instructions.map(normalizeInstruction) : [];
       var reports = Array.isArray(d.reports) ? d.reports.map(normalizeReport) : [];
@@ -5248,6 +5258,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
   /* ---------- 단건 쓰기 줄(queue): upsert / delete ---------- */
   function queueWrite(op){
     if(store.mode !== 'sheet' || !store.url) return false;
+    if(op && op.type === 'approval' && op.action === 'upsert' && op.item && op.item.id){
+      recentApprovalWrites[String(op.item.id)] = { item:clone(op.item), at:Date.now() };
+    }
     writeQueue.push(op);
     writeTries = 0;
     pumpWrites();
