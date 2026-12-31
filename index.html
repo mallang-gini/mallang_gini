@@ -1268,6 +1268,9 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
 .cal-wt-shot .diet-ic-shot,.cal-wt-period .diet-ic-period{width:13px;height:13px;vertical-align:0;margin-left:0}
 .cal-wt-period .diet-ic-period{color:#D85A7F}
 .cal-day.is-period{background:#FFF0F3;border-color:#F4C6D2}
+.cal-day.is-period-next{background:#FFF7F9;border:1.5px dashed #E8A6BA}
+.cal-wt-pred{display:inline-flex;align-items:center;gap:2px;font-size:calc(10px * var(--fs));font-weight:700;color:#C85E80;line-height:1;white-space:nowrap}
+.cal-wt-pred .diet-ic-period{width:11px;height:11px;color:#D85A7F}
 .diet-chip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .diet-period.is-on{background:#FFE6ED;border-color:#E8A6BA;color:#B54468;font-weight:780}
 .diet-period-summary{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#FFF2F5;border:1px solid #F2D2DC;border-radius:14px;padding:11px 14px;font-size:calc(13.5px * var(--fs));font-weight:650;color:#9E4764;line-height:1.45}
@@ -2873,6 +2876,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     var isDiet = calFilter === 'diet';
     var isPcCal = window.innerWidth > 720;
     var wmap = isDiet ? dietByDate() : {};
+    var periodPred = isDiet ? dietPeriodPrediction() : null;
     var showPersonalEvG = (calFilter === 'all' || calFilter === 'ev');
     var showCultureEvG = (calFilter === 'all' || calFilter === 'culture');
     var spanInfo = (!isDiet && isPcCal) ? calBuildSpans(map, y, m, days, startDow, showPersonalEvG, showCultureEvG) : { segs:[], hiddenEventKeys:{}, weekLanes:{} };
@@ -2881,6 +2885,7 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       var dow = (startDow + i - 1) % 7;
       var data = map[key] || { approvals:[], events:[] };
       var wt = isDiet ? (wmap[key] || null) : null;
+      var isPeriodNext = isDiet && periodPred && key === periodPred.nextKey && !(wt && wt.period);
       var total = isDiet ? (wt ? 1 : 0) : data.approvals.length + data.events.length;
       var dots = '';
       var labels = '';
@@ -2927,8 +2932,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
       if(key === calSelected) cls += ' is-sel';
       if(wt) cls += ' is-wt';
       if(isDiet && wt && wt.period) cls += ' is-period';
+      if(isPeriodNext) cls += ' is-period-next';
       var label = m + '월 ' + i + '일 ' + CAL_DOW[dow] + '요일' + (hol ? ', ' + hol : '') +
-        (wt ? (wt.w ? ', 체중 ' + dietFmt1(wt.w) + 'kg' : '') + (wt.shot ? ', 주사일' : '') + (wt.period ? ', 생리 중' : '') : (total ? ', 일정 ' + total + '건' : ''));
+        (wt ? (wt.w ? ', 체중 ' + dietFmt1(wt.w) + 'kg' : '') + (wt.shot ? ', 주사일' : '') + (wt.period ? ', 생리 중' : '') : (total ? ', 일정 ' + total + '건' : '')) +
+        (isPeriodNext ? ', 생리 예정일' : '');
       cells.push('<button type="button" class="' + cls + '" data-action="cal-select" data-day="' + key + '"' +
         ' aria-label="' + esc(label) + '" aria-pressed="' + (key === calSelected ? 'true' : 'false') + '">' +
         '<span class="cal-day-top"><span class="cal-num">' + i + '</span>' + (hol ? '<span class="cal-day-hol">' + esc(hol) + '</span>' : '') + '</span>' +
@@ -2942,7 +2949,8 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
                     (wt.diff === null ? '' : '<span class="cal-wt-diff ' + dietDiffCls(wt.diff) + '">' + esc(dietDiffText(wt.diff)) + '</span>') +
                   '</span>'
                 : '') +
-              '</span>' : '')
+              (isPeriodNext ? '<span class="cal-wt-pred">' + DIET_PERIOD_ICON + '예정</span>' : '') +
+              '</span>' : (isPeriodNext ? '<span class="cal-wt"><span class="cal-wt-pred">' + DIET_PERIOD_ICON + '예정</span></span>' : ''))
           : (dots ? '<span class="cal-dots">' + dots + '</span>' : '') +
             (function(){
               var cellIdx = startDow + i - 1;
@@ -3402,6 +3410,36 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
     return isFinite(n) ? n : NaN;
   }
 
+  /* 다음 생리 예정일 — 요약 카드와 다이어트 달력 칸이 함께 씀 */
+  function dietPeriodPrediction(){
+    var pDays = dietEntryList().filter(function(r){ return r.period; }).map(function(r){ return r.date; });
+    if(!pDays.length) return null;
+    var starts = [];
+    for(var pi = 0; pi < pDays.length; pi++){
+      if(pi === 0){ starts.push(pDays[pi]); continue; }
+      var a = new Date(pDays[pi - 1] + 'T00:00:00'), b = new Date(pDays[pi] + 'T00:00:00');
+      if(Math.round((b - a) / 86400000) > 2) starts.push(pDays[pi]);
+    }
+    var lastStart = starts[starts.length - 1];
+    var cycle = 28;
+    if(starts.length >= 2){
+      var sum = 0;
+      for(var si = 1; si < starts.length; si++){
+        sum += Math.round((new Date(starts[si] + 'T00:00:00') - new Date(starts[si - 1] + 'T00:00:00')) / 86400000);
+      }
+      var avg = Math.round(sum / (starts.length - 1));
+      if(avg >= 18 && avg <= 45) cycle = avg;
+    }
+    var nextDt = new Date(lastStart + 'T00:00:00');
+    nextDt.setDate(nextDt.getDate() + cycle);
+    return {
+      lastStart: lastStart,
+      cycle: cycle,
+      nextKey: isoOf(nextDt.getFullYear(), nextDt.getMonth() + 1, nextDt.getDate()),
+      nextStr: (nextDt.getMonth() + 1) + '/' + nextDt.getDate()
+    };
+  }
+
   /* (a) 요약 3칸 + 목표 체중 설정 */
   function dietStatsHtml(){
     var list = dietWeightList();
@@ -3455,29 +3493,10 @@ textarea:focus{outline:0;border-color:rgba(200,109,138,.45);background:#FFFDFC;b
         '</span>';
     }
     h += (dietGoalError ? '<span class="diet-err">' + esc(dietGoalError) + '</span>' : '') + '</div>';
-    var pDays = dietEntryList().filter(function(r){ return r.period; }).map(function(r){ return r.date; });
-    if(pDays.length){
-      var starts = [];
-      for(var pi = 0; pi < pDays.length; pi++){
-        if(pi === 0){ starts.push(pDays[pi]); continue; }
-        var a = new Date(pDays[pi - 1] + 'T00:00:00'), b = new Date(pDays[pi] + 'T00:00:00');
-        if(Math.round((b - a) / 86400000) > 2) starts.push(pDays[pi]);
-      }
-      var lastStart = starts[starts.length - 1];
-      var cycle = 28;
-      if(starts.length >= 2){
-        var sum = 0;
-        for(var si = 1; si < starts.length; si++){
-          sum += Math.round((new Date(starts[si] + 'T00:00:00') - new Date(starts[si - 1] + 'T00:00:00')) / 86400000);
-        }
-        var avg = Math.round(sum / (starts.length - 1));
-        if(avg >= 18 && avg <= 45) cycle = avg;
-      }
-      var nextDt = new Date(lastStart + 'T00:00:00');
-      nextDt.setDate(nextDt.getDate() + cycle);
-      var nextStr = (nextDt.getMonth() + 1) + '/' + nextDt.getDate();
+    var periodPred = dietPeriodPrediction();
+    if(periodPred){
       h += '<div class="diet-period-summary">' + DIET_PERIOD_ICON +
-        '<span>최근 시작 <strong>' + esc(dietDateShort(lastStart)) + '</strong> · 다음 예정 약 <strong>' + esc(nextStr) + '</strong> (' + cycle + '일 주기)</span></div>';
+        '<span>최근 시작 <strong>' + esc(dietDateShort(periodPred.lastStart)) + '</strong> · 다음 예정 약 <strong>' + esc(periodPred.nextStr) + '</strong> (' + periodPred.cycle + '일 주기)</span></div>';
     }
     return h;
   }
